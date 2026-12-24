@@ -5,7 +5,8 @@
     "ArtGame.Common",
     "ArtGame.StarryNight",
     "UnityEngine.TestRunner",
-    "UnityEditor.TestRunner"
+    "UnityEditor.TestRunner",
+    "Unity.InputSystem"
   ],
   "includePlatforms": [],
   "overrideReferences": true,
