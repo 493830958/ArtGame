@@ -1,0 +1,19 @@
+{
+  "name": "ArtGame.StarryNight.Tests",
+  "rootNamespace": "ArtGame.StarryNight.Tests",
+  "references": [
+    "ArtGame.Common",
+    "ArtGame.StarryNight",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner"
+  ],
+  "includePlatforms": [],
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ]
+}

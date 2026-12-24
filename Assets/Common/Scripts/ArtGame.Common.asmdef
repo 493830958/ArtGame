@@ -1,0 +1,8 @@
+{
+  "name": "ArtGame.Common",
+  "rootNamespace": "ArtGame",
+  "references": [
+    "Unity.InputSystem"
+  ],
+  "autoReferenced": true
+}

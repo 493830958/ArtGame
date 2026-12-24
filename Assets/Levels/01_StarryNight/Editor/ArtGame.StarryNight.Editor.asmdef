@@ -1,0 +1,12 @@
+{
+  "name": "ArtGame.StarryNight.Editor",
+  "rootNamespace": "ArtGame.StarryNight.EditorTools",
+  "references": [
+    "ArtGame.Common",
+    "ArtGame.Common.Editor",
+    "ArtGame.StarryNight"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}

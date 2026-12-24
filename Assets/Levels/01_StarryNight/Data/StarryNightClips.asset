@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc7ecc1c0a7884e0ca0750dff56bb7e7, type: 3}
+  m_Name: StarryNightClips
+  m_EditorClassIdentifier: 
+  clips:
+  - name: Shade_Break
+    frames:
+    - sprite: {fileID: 21300000, guid: bef0ba7b8c27348d183ddf4ad0b7865b, type: 3}
+      ticks: 4
+      label: "\u88C2\u5F00"
+    - sprite: {fileID: 21300000, guid: fb85b5e6782d6478c96b41f2daa88550, type: 3}
+      ticks: 4
+      label: "\u88C2\u5F00"
+  - name: Shade_Hit
+    frames:
+    - sprite: {fileID: 21300000, guid: 5ebc2f0f80b404890952aa24794159ac, type: 3}
+      ticks: 8
+      label: "\u53D7\u51FB"
+    - sprite: {fileID: 21300000, guid: 23bcd74d2fe254132a0edb77f8662456, type: 3}
+      ticks: 6
+      label: "\u5B9A\u4F4F"
+  - name: Shade_Lunge
+    frames:
+    - sprite: {fileID: 21300000, guid: 8f2437e6781e3447c80dd8b306e25880, type: 3}
+      ticks: 5
+      label: "\u6251\u51FA"
+    - sprite: {fileID: 21300000, guid: cd5e19fa0d6fd42668fb587082132778, type: 3}
+      ticks: 5
+      label: "\u6293\u4E0B"
+  - name: Shade_Miss
+    frames:
+    - sprite: {fileID: 21300000, guid: 45c4b5b66e9eb440f99b38ad49788a1f, type: 3}
+      ticks: 20
+      label: "\u6251\u7A7A"
+    - sprite: {fileID: 21300000, guid: a74c100b48ba741ed8259a99435d4f85, type: 3}
+      ticks: 16
+      label: "\u76F4\u8D77\u8EAB"
+  - name: Shade_Tell
+    frames:
+    - sprite: {fileID: 21300000, guid: 3b3f389454fb5418f81395f52fdf91fd, type: 3}
+      ticks: 8
+      label: "\u505C\u4F4F"
+    - sprite: {fileID: 21300000, guid: b1f417bd661a84b1ba57cc15430ad4ff, type: 3}
+      ticks: 10
+      label: "\u89C6\u7EBF\u53D8\u9EC4"
+    - sprite: {fileID: 21300000, guid: a3b8190725135488baf4f9821fc447e4, type: 3}
+      ticks: 12
+      label: "\u5F20\u722A"
+  - name: Shade_Walk
+    frames:
+    - sprite: {fileID: 21300000, guid: def6454475cf047e08ee23f5ccc2e73a, type: 3}
+      ticks: 9
+      label: "\u8D70 \xB7 \u5DE6\u6446"
+    - sprite: {fileID: 21300000, guid: b4a30c78edcb845a5a5c6a63faf126d4, type: 3}
+      ticks: 9
+      label: "\u8D70 \xB7 \u6C89\u4E0B"
+    - sprite: {fileID: 21300000, guid: e94ea6713dd5140b8b421cc57f037fa0, type: 3}
+      ticks: 9
+      label: "\u8D70 \xB7 \u53F3\u6446"
+    - sprite: {fileID: 21300000, guid: 6f9ccab6cdea34f3d925a81a189db7ab, type: 3}
+      ticks: 9
+      label: "\u8D70 \xB7 \u62AC\u8D77"
+  sprites: []
+  actor: {fileID: 2100000, guid: c3b7d778c4e844e638af3cafaae84493, type: 2}
+  glow: {fileID: 2100000, guid: 47aba9ae82635499b8e6b014832540f8, type: 2}
+  painted: {fileID: 2100000, guid: 0130ac224c93b4cd080d4f20013c3ae5, type: 2}

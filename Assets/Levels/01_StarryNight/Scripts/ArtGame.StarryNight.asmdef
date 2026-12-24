@@ -1,0 +1,8 @@
+{
+  "name": "ArtGame.StarryNight",
+  "rootNamespace": "ArtGame.StarryNight",
+  "references": [
+    "ArtGame.Common"
+  ],
+  "autoReferenced": true
+}

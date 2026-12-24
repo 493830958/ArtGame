@@ -1,0 +1,10 @@
+{
+  "name": "ArtGame.Common.Editor",
+  "rootNamespace": "ArtGame.EditorTools",
+  "references": [
+    "ArtGame.Common"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}
