@@ -79,6 +79,19 @@ namespace ArtGame
         }
     }
 
+    /// <summary>脚步带起的一点颜料：往后上方扬起，约四分之一秒散掉，不会留在地上。</summary>
+    public class Puff : Entity
+    {
+        SpriteRenderer r; Vector2 vel; float scale; int t, life;
+        public static void Spawn(Vector2 p, int dir, float power)
+        {
+            var r = Fx.Make("Puff", Game.I.lib.Sprite("Blob_" + Random.Range(0, 3)), p, 12, Game.I.lib.painted); r.flipX = dir > 0;
+            var f = r.gameObject.AddComponent<Puff>(); f.r = r; f.scale = Random.Range(.26f, .44f) * power; f.life = Random.Range(12, 18); f.vel = new Vector2(dir * Random.Range(1f, 2.6f), Random.Range(1.2f, 2.8f)) * power; f.Sync(1);
+        }
+        public override void Tick() { vel.y -= 9f / 60f; vel.x *= .94f; pos += vel / 60f; if (++t >= life) { Destroy(gameObject); gameObject.SetActive(false); } }
+        public override void Sync(float a) { base.Sync(a); float k = t / (float)life; transform.localScale = Vector3.one * scale * (1 - .5f * k); r.color = new Color(1, 1, 1, .85f * (1 - k * k)); }
+    }
+
     /// <summary>泼彩：18 单位/秒，最远 10 单位，略微下坠，伤害 3。</summary>
     public class Shot : Entity
     {

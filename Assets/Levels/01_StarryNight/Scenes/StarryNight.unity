@@ -35918,12 +35918,12 @@ MonoBehaviour:
   prev: {x: 0, y: 0}
   runSpeed: 7
   jumpHeight: 3.2
-  riseTicks: 23
-  fallTicks: 19
+  riseTicks: 20
+  fallTicks: 14
   coyoteTicks: 6
   jumpBufferTicks: 7
   shortHopCut: 0.45
-  maxFall: 22
+  maxFall: 28
   dashDistance: 4.5
   dashTicks: 11
   dashSafeTicks: 9

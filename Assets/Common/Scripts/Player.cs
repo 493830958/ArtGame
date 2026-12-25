@@ -11,9 +11,10 @@ namespace ArtGame
         [Header("移动")]
         public float runSpeed = 7f;
         public float jumpHeight = 3.2f;
-        public int riseTicks = 23, fallTicks = 19;
+        public int riseTicks = 20, fallTicks = 14;
         public int coyoteTicks = 6, jumpBufferTicks = 7;
-        public float shortHopCut = .45f, maxFall = 22f;
+        public float shortHopCut = .45f, maxFall = 28f;
+        [Tooltip("从静止加到全速要几帧；只在地面起跑时有，空中和停步都是立刻的")] public int startTicks = 5;
         [Header("冲刺")]
         public float dashDistance = 4.5f;
         public int dashTicks = 11, dashSafeTicks = 9, dashCooldown = 36;
@@ -59,7 +60,8 @@ namespace ArtGame
         InputFrame inp;
         Vector2 vel;
         int t, stage, coyote, jumpBuf, atkBuf, dashBuf, castBuf, dashCd, safe, dropTicks, slowFall, landed = 99, airTicks;
-        bool airDashed, jumping, hoverUsed, hovering, stroked; int whirlBuf, rideBlock, boost, groundTicks; float rideS, rideW, flingX; Stream stream, blocked;
+        bool airDashed, jumping, hoverUsed, hovering, stroked, stepIn; int whirlBuf, rideBlock, boost, groundTicks; float rideS, rideW, flingX; Stream stream, blocked;
+        float runNow, runPhase, airTop, squash; int runTicks, lastStep = -1; SpriteRenderer shadow;
         Vector2 safePos; Solid safeSolid; string tail; float airShown; bool airNew = true; int fading;
         string Hero(string n) => Bare ? n + "Bare" : n;
         readonly HashSet<IHittable> struck = new HashSet<IHittable>();
@@ -74,7 +76,8 @@ namespace ArtGame
         void Start()
         {
             lib = Game.I.lib; anim = new SpriteAnim(body); mpb = new MaterialPropertyBlock();
-            Hp = maxHp; Grounded = true; Bare = startBare; safePos = pos; Enter(State.Wake);
+            Hp = maxHp; Grounded = true; Bare = startBare; safePos = pos; airTop = pos.y; Enter(State.Wake);
+            shadow = Fx.Make("脚下的影子", lib.Sprite("Splat_3"), pos, -10, lib.actor); shadow.transform.SetParent(transform.parent, true); shadow.color = Color.clear;
         }
 
         /// <summary>捡起画笔。</summary>
@@ -106,7 +109,7 @@ namespace ArtGame
         // ---------------------------------------------------------------- 状态
         void Enter(State s)
         {
-            Current = s; t = 0; tail = null; fading = 0; airNew = true; body.color = Color.white;
+            Current = s; t = 0; tail = null; fading = 0; airNew = true; body.color = Color.white; runNow = 0; runTicks = 0;
             switch (s)
             {
                 case State.Wake: vel = Vector2.zero; flingX = 0; anim.Play(lib.Clip(Hero("Hero_Wake"))); break;
@@ -139,8 +142,8 @@ namespace ArtGame
 
         void StartAttack(int s)
         {
-            tail = null; airNew = true; atkBuf = 0; stage = s; Current = State.Attack; t = 0; struck.Clear();
-            if (inp.x != 0) Facing = (int)Mathf.Sign(inp.x);
+            tail = null; airNew = true; runNow = 0; runTicks = 0; atkBuf = 0; stage = s; Current = State.Attack; t = 0; struck.Clear();
+            stepIn = inp.x != 0; if (stepIn) Facing = (int)Mathf.Sign(inp.x);      // 按着方向出招才向前迈步；原地攻击不移动
             anim.Play(lib.Clip("Hero_Combo"), false, StageFrom[s], StageCount[s]);
             if (Grounded) hovering = false; else if (s == 0) { hovering = !hoverUsed; hoverUsed = true; }
             Sfx.Play("Slash" + (s + 1));
@@ -158,6 +161,7 @@ namespace ArtGame
             if (slowFall > 0) slowFall--;
             if (whirlBuf > 0) whirlBuf--;
             if (rideBlock > 0 && --rideBlock == 0) blocked = null;
+            squash = Mathf.MoveTowards(squash, 0, .016f);
 
             switch (Current)
             {
@@ -207,13 +211,30 @@ namespace ArtGame
             TryJump();
             if (jumping && vel.y > 0 && !inp.jumpHeld) { vel.y *= shortHopCut; jumping = false; }
             if (inp.x != 0) Facing = (int)Mathf.Sign(inp.x);
-            bool was = Grounded;
-            Physics(inp.x * runSpeed);
-            if (!was && Grounded) { landed = 0; Sfx.Play("Land", .5f); } else landed++;
-            Animate();
+            bool was = Grounded; float x0 = pos.x, want = inp.x * runSpeed;
+            // 起跑用几帧加到全速；停步和空中转向立刻生效，不影响操作
+            runNow = !Grounded || want == 0 ? want : Mathf.MoveTowards(runNow * want > 0 ? runNow : 0, want, runSpeed / Mathf.Max(1, startTicks));
+            if (was && want == 0 && runTicks >= 8) { landed = 3; squash = Mathf.Max(squash, .05f); Kick(1, Facing, .7f); }      // 刹住：屈一下膝
+            Physics(runNow);
+            if (!was && Grounded) landed = 0; else landed++;
+            runTicks = Grounded && want != 0 ? runTicks + 1 : 0;
+            Animate(Mathf.Abs(pos.x - x0) * 60 / runSpeed);
         }
 
-        void Animate()
+        /// <summary>落地：按落差决定声音多重、溅起多少颜料、身体压多低。只是反馈，不影响操作。</summary>
+        void Land(float drop)
+        {
+            if (drop < .05f) return;
+            float k = Mathf.Clamp01(drop / jumpHeight); Sfx.Play("Land", Mathf.Lerp(.35f, .9f, k), Mathf.Lerp(1, .78f, k));
+            if (drop < .4f) return;
+            squash = Mathf.Lerp(.05f, .13f, k); int n = 1 + Mathf.RoundToInt(2 * k) + (drop > 5 ? 2 : 0);
+            Kick(n, -1, .8f + .5f * k); Kick(n, 1, .8f + .5f * k);
+        }
+        /// <summary>脚边带起的一点颜料，很快就散掉；没恢复颜色的地方是灰的。</summary>
+        void Kick(int n, int dir, float power) { for (int i = 0; i < n; i++) Puff.Spawn(pos + new Vector2(dir * Random.Range(.05f, .25f), .06f), dir, power); }
+
+        /// <summary>pace 是这一帧实际移动的快慢，1 为全速；跑步动作按它推进，起跑和逆风时脚底也不打滑。</summary>
+        void Animate(float pace = 1)
         {
             if (!Grounded)
             {
@@ -226,7 +247,17 @@ namespace ArtGame
                 return;
             }
             airTicks = 0; airNew = true;
-            if (inp.x != 0) { tail = null; anim.Play(lib.Clip(Hero("Hero_Run")), true, 0, -1, false); if (landed > 0) anim.Tick(); }
+            if (inp.x != 0)
+            {
+                tail = null; var run = lib.Clip(Hero("Hero_Run"));
+                if (landed == 0) { anim.Play(run, true); while (anim.Index < 1) anim.Tick(); runPhase = 0; lastStep = 0; }      // 落地接着跑：从“下压”这一步踩起
+                else
+                {
+                    anim.Play(run, true, 0, -1, false); if (runTicks <= 1) { runPhase = 0; lastStep = -1; }
+                    runPhase += pace < .05f ? 1 : Mathf.Clamp(pace, .3f, 1.5f); while (runPhase >= 1) { runPhase--; anim.Tick(); }
+                }
+                int step = anim.Index / 4; if (anim.Index % 4 == 0 && step != lastStep) { lastStep = step; Sfx.Play("Land", .2f, 1.25f); Kick(2, -Facing, .8f); }      // 每次脚着地
+            }
             else if (landed < 9) { anim.HoldAt(lib.Clip(Hero("Hero_Jump")), landed < 4 ? 6 : 7, 42 + landed); tail = Hero("Hero_JumpEnd"); }
             else if (tail != null) { anim.Play(lib.Clip(tail), false, 0, -1, false); anim.Tick(); if (anim.Done) tail = null; }
             else { anim.Play(lib.Clip(Hero("Hero_Idle")), true, 0, -1, false); anim.Tick(); }
@@ -235,7 +266,7 @@ namespace ArtGame
         void TickAttack()
         {
             int active = StageActive[stage];
-            float vx = t < StageLunge[stage] ? Facing * StageMove[stage] * 60f / StageLunge[stage] : 0;
+            float vx = stepIn && t < StageLunge[stage] ? Facing * StageMove[stage] * 60f / StageLunge[stage] : 0;
             if (hovering && !Grounded && vel.y < 2f) { vel.y = Mathf.Max(vel.y, -.5f); Physics(inp.x * runSpeed * .7f, .02f); } else Physics(Grounded ? vx : inp.x * runSpeed * .7f, .75f);
             if (anim.Index == active)
             {
@@ -292,7 +323,7 @@ namespace ArtGame
                 Physics(0);
                 if (TryJump()) { Current = State.Normal; Animate(); return; }
                 if (atkBuf > 0) { StartAttack(0); TickAttack(); return; }
-                if (inp.x != 0 && t >= dashTicks + 3) { landed = 99; Current = State.Normal; return; }
+                if (inp.x != 0 && t >= dashTicks + 3) { landed = 99; runNow = Mathf.Sign(inp.x) * runSpeed; Current = State.Normal; return; }
             }
             anim.Tick();
             if (anim.Done) Rest("Hero_DashEnd");
@@ -315,7 +346,7 @@ namespace ArtGame
             else
             {
                 Physics(0);
-                if (t >= whirlFreeAt) { if (TryJump()) { Current = State.Normal; Animate(); return; } if (atkBuf > 0) { StartAttack(0); TickAttack(); return; } if (inp.x != 0) { landed = 99; Current = State.Normal; return; } }
+                if (t >= whirlFreeAt) { if (TryJump()) { Current = State.Normal; Animate(); return; } if (atkBuf > 0) { StartAttack(0); TickAttack(); return; } if (inp.x != 0) { landed = 99; runNow = Mathf.Sign(inp.x) * runSpeed; Current = State.Normal; return; } }
             }
             anim.Tick();
             if (anim.Done) Rest("Hero_WhirlEnd");
@@ -357,7 +388,7 @@ namespace ArtGame
         }
         void Leave(Vector2 v, int block)
         {
-            blocked = stream; rideBlock = block; stream = null; boost = 0; Grounded = false; coyote = 0; airTicks = 9; airDashed = hoverUsed = false; vel = new Vector2(0, v.y); flingX = v.x; Current = State.Normal; t = 0;
+            blocked = stream; rideBlock = block; stream = null; boost = 0; Grounded = false; coyote = 0; airTicks = 9; airDashed = hoverUsed = false; vel = new Vector2(0, v.y); flingX = v.x; airTop = pos.y; Current = State.Normal; t = 0;
         }
 
         void TickCast()
@@ -397,7 +428,7 @@ namespace ArtGame
 
         void Respawn()
         {
-            pos = prev = Game.I.Checkpoint; vel = Vector2.zero; Hp = maxHp; safe = 0; Grounded = true;
+            pos = prev = Game.I.Checkpoint; airTop = pos.y; squash = 0; vel = Vector2.zero; Hp = maxHp; safe = 0; Grounded = true;
             jumpBuf = atkBuf = dashBuf = castBuf = whirlBuf = 0; stream = blocked = null; boost = 0; safePos = pos; safeSolid = null; airDashed = hoverUsed = false;
             if (Game.I.goal) Game.I.goal.ResetFight();
             Game.I.cam.Snap();
@@ -424,7 +455,7 @@ namespace ArtGame
             if (damage > 0 && safe <= 0) { Hp = Mathf.Max(0, Hp - damage); Game.I.hud.PulseHp(); Sfx.Play("Hurt"); }
             if (Hp <= 0) { Respawn(); return; }
             var to = safePos; if (safeSolid) { var mv = safeSolid.GetComponent<MovingSolid>(); if (mv) { var r = mv.Substitute().Rect; to = new Vector2(r.center.x, r.yMax); } }
-            pos = prev = to; vel = Vector2.zero; flingX = 0; safe = Mathf.Max(safe, damage > 0 ? hurtSafeTicks : 0); Grounded = true; airDashed = hoverUsed = jumping = false; landed = 0; blocked = stream = null; Current = State.Normal; Fx.Burst(pos + Vector2.up * .3f, 8, .6f, false);
+            pos = prev = to; airTop = pos.y; vel = Vector2.zero; flingX = 0; safe = Mathf.Max(safe, damage > 0 ? hurtSafeTicks : 0); Grounded = true; airDashed = hoverUsed = jumping = false; landed = 0; blocked = stream = null; Current = State.Normal; Fx.Burst(pos + Vector2.up * .3f, 8, .6f, false);
         }
 
         public void HealFull() { Hp = maxHp; Game.I.hud.PulseHp(); }
@@ -433,7 +464,7 @@ namespace ArtGame
         bool groundOneWay;
         void Physics(float vx, float gravityScale = 1f)
         {
-            const float dt = 1f / 60f;
+            const float dt = 1f / 60f; bool was = Grounded;
             var wind = AirCurrent.At(pos + Vector2.up * .7f); bool lift = wind.y > 0;
             float g = vel.y > 0 ? 2 * jumpHeight / (RiseTime * RiseTime) : 2 * jumpHeight / (FallTime * FallTime);
             if (!Grounded) g *= gravityScale; else gravityScale = 1;
@@ -447,8 +478,8 @@ namespace ArtGame
             var m = Mover.Move(ref pos, size, new Vector2((vx + wind.x + push) * dt, dy), dropTicks > 0, walking ? .3f : 0);
             if (m.hitHead) vel.y = Mathf.Min(vel.y, 0);
             Grounded = m.grounded && dy <= 0;
-            if (Grounded) { vel.y = 0; flingX = 0; coyote = coyoteTicks; airDashed = hoverUsed = false; jumping = false; Landed(m); }
-            else { groundTicks = 0; Ground = null; if (coyote > 0) coyote--; }
+            if (Grounded) { vel.y = 0; flingX = 0; coyote = coyoteTicks; airDashed = hoverUsed = false; jumping = false; Landed(m); if (!was) Land(airTop - pos.y); airTop = pos.y; }
+            else { airTop = Mathf.Max(airTop, pos.y); groundTicks = 0; Ground = null; if (coyote > 0) coyote--; }
         }
 
         /// <summary>记下脚下是什么，以及掉下去以后该回到哪里。</summary>
@@ -464,11 +495,23 @@ namespace ArtGame
         public override void Sync(float a)
         {
             base.Sync(a);
-            body.flipX = Facing < 0;
+            body.flipX = Facing < 0; body.transform.localScale = new Vector3(1 + squash * .6f, 1 - squash, 1);      // 枢轴在脚底，压低时脚不动
+            Shadow(a);
             // 无敌期间只在身体外缘画一圈淡黄亮边，每秒明暗 3 次，身体不闪烁
             float rim = safe > 0 && Current != State.Down ? .5f - .5f * Mathf.Cos((hurtSafeTicks - safe) / 60f * 3 * 2 * Mathf.PI) : 0;
             if (halo) { var c = halo.color; c.a = HaloAlpha * (Current == State.Wake ? 0 : body.color.a) * (Current == State.Down ? Mathf.Clamp01(1 - t / 60f) : 1); halo.color = c; }
             body.GetPropertyBlock(mpb); mpb.SetFloat("_Rim", rim); body.SetPropertyBlock(mpb);
+        }
+
+        /// <summary>脚下的一笔淡影：贴着地面，跳得越高越小越淡。</summary>
+        void Shadow(float a)
+        {
+            if (!shadow) return;
+            var q = Vector2.Lerp(prev, pos, a); float g = Grounded ? q.y : Mover.GroundBelow(q.x, q.y, true), h = q.y - g; bool on = !Riding && Current != State.Wake && h < 5; shadow.enabled = on; if (!on) return;
+            float k = 1 - h / 5, lean = 0; int order = -10;
+            foreach (var s in HeightGround.All) if (s.Contains(q.x) && Mathf.Abs(s.At(q.x) - g) < .1f) { order = s.splatOrder; lean = Mathf.Atan2(s.At(q.x + .4f) - s.At(q.x - .4f), .8f) * Mathf.Rad2Deg; break; }
+            shadow.sortingOrder = order; shadow.transform.SetPositionAndRotation(new Vector3(q.x, g - .05f, 0), Quaternion.Euler(0, 0, lean)); shadow.transform.localScale = new Vector3(Mathf.Lerp(.45f, 1.05f, k), .8f, 1);
+            shadow.color = new Color(.22f, .22f, .34f, .6f * k * k * body.color.a * (Current == State.Down ? Mathf.Clamp01(1 - t / 60f) : 1));
         }
     }
 }

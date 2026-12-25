@@ -18,9 +18,33 @@ namespace ArtGame.StarryNight.Tests
             Ready(); float top = 0; int air = 0; float x0 = p.pos.x;
             Do(new InputFrame { x = 1, jump = true, jumpHeld = true }); air++;
             while (!p.Grounded && air < 200) { top = Mathf.Max(top, p.pos.y); Do(new InputFrame { x = 1, jumpHeld = true }); air++; }
-            Assert.AreEqual(3.2f, top, .1f); Assert.AreEqual(42, air, 2); Assert.AreEqual(4.8f, p.pos.x - x0, .4f);
+            Assert.AreEqual(3.2f, top, .1f); Assert.AreEqual(34, air, 2); Assert.AreEqual(4.0f, p.pos.x - x0, .3f);
             Run(20); float low = 0; Do(new InputFrame { jump = true, jumpHeld = true }); Run(3, 0, true); for (int i = 0; i < 60; i++) { low = Mathf.Max(low, p.pos.y); Run(1); }
             Assert.Less(low, 2.0f, "短按应当跳得更低"); yield return null;
+        }
+
+        [UnityTest] public IEnumerator 起跑加速_停步立刻停()
+        {
+            Ready(); float x0 = p.pos.x; Run(1, 1); Assert.Less(p.pos.x - x0, .04f, "第一帧应当慢"); Run(4, 1); float x1 = p.pos.x; Run(1, 1); Assert.AreEqual(7 / 60f, p.pos.x - x1, .002f, "5 帧后应当全速");
+            Run(20, 1); x1 = p.pos.x; Run(1); Assert.AreEqual(x1, p.pos.x, .001f, "松开就停"); Do(new InputFrame { x = 1, jump = true, jumpHeld = true }); x1 = p.pos.x; Run(1, 1, true); Assert.AreEqual(7 / 60f, p.pos.x - x1, .002f, "空中立刻全速"); yield return null;
+        }
+
+        [UnityTest] public IEnumerator 原地攻击不前移_按着方向才迈步()
+        {
+            float Combo(float x) { Ready(); Put(3); Run(40); float a = p.pos.x; for (int i = 0; i < 60; i++) Do(new InputFrame { x = x, attack = i % 6 == 0 && i < 24 }); Assert.AreEqual(2, p.ComboStage, "应当打完三下"); return p.pos.x - a; }
+            Assert.AreEqual(0, Combo(0), .001f, "原地三连击不应移动");
+            Ready(); Put(3); Run(40); float x0 = p.pos.x; Do(new InputFrame { x = 1, attack = true }); Run(8, 1); Assert.AreEqual(.4f, p.pos.x - x0, .02f, "按着方向应当迈一步");
+            Put(3); Run(40); x0 = p.pos.x; Do(new InputFrame { x = -1, attack = true }); Run(8, -1); Assert.AreEqual(-.4f, p.pos.x - x0, .02f, "向左也一样"); yield return null;
+        }
+
+        /// <summary>落地、脚步和影子连拍，画面检查用。</summary>
+        [UnityTest] public IEnumerator 跑跳反馈连拍()
+        {
+            Ready(); Put(3); Run(10); yield return Shot("feel_idle", 960, 540); for (int i = 0; i < 12; i++) { Run(2, 1); yield return Shot("feel_run" + i.ToString("00"), 960, 540); }
+            Do(new InputFrame { x = 1, jump = true, jumpHeld = true }); for (int i = 0; i < 24; i++) { Run(2, 1, true); yield return Shot("feel_jump" + i.ToString("00"), 960, 540); }
+            for (int i = 0; i < 6; i++) { Run(2); yield return Shot("feel_stop" + i.ToString("00"), 960, 540); }
+            Put(3); Run(10); Do(new InputFrame { jump = true, jumpHeld = true }); Run(31, 0, true); for (int i = 0; i < 8; i++) { yield return Shot("feel_land" + i.ToString("00"), 960, 540); Run(2); }
+            Put(92, 2.2f); Run(20); yield return Shot("feel_slope", 960, 540); Run(12, 1); yield return Shot("feel_slope2", 960, 540);
         }
 
         [UnityTest] public IEnumerator 冲刺距离与冷却符合方案()
@@ -147,7 +171,7 @@ namespace ArtGame.StarryNight.Tests
             for (float x = 158; x >= 153.6f && HiddenStar.Collected == 0; x -= .4f) { p.HealFull(); Put(x, 13); Run(70); if (!p.Grounded) continue; Jump(-1, 145.4f, true, () => HiddenStar.Collected > 0); tried += $"{x:0.0}→({p.pos.x:0.0},{p.pos.y:0.0}) "; if (p.Grounded && p.pos.y > 10.5f && p.pos.x < 149) { Until(() => HiddenStar.Collected > 0, 90, () => new InputFrame { x = p.pos.x > 145.4f ? -1 : 0 }); } }
             Assert.AreEqual(1, HiddenStar.Collected, "从坑右侧的坡上应当能跳回云上：" + tried); yield return Shot("t_hidden3");
         }
-        [UnityTest] public IEnumerator 隐藏星4_月亮边() { Ready(true); Put(167.9f, 52.65f); Run(5); Got(() => { Jump(1, 173.2f); Assert.AreEqual(54.9f, p.pos.y, .05f, "应当落在月亮旁的云上"); Jump(-1, 171.6f, false, () => HiddenStar.Collected > 0); }); yield return Shot("t_hidden4"); }
+        [UnityTest] public IEnumerator 隐藏星4_月亮边() { Ready(true); Put(168.3f, 52.65f); Run(5); Got(() => { Jump(1, 173.2f); Assert.AreEqual(54.9f, p.pos.y, .05f, "应当落在月亮旁的云上"); Jump(-1, 171.6f, false, () => HiddenStar.Collected > 0); }); yield return Shot("t_hidden4"); }
         [UnityTest] public IEnumerator 隐藏星5_小漩涡的支路()
         {
             var branch = Object.FindObjectsByType<Stream>(FindObjectsSortMode.None).First(s => s.name.Contains("隐藏星5")); string tried = ""; Ready(true); HiddenStar.Collected = 0;
