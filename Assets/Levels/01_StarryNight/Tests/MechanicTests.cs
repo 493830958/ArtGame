@@ -110,6 +110,17 @@ namespace ArtGame.StarryNight.Tests
             Run(20); yield return Shot("t_spikes"); Run(60); Assert.AreEqual(4, p.Hp, "三道光刺只应扣一点"); for (int i = 0; i < 3; i++) s.TakeHit(1, 1); Assert.IsFalse(s.Alive); Run(12); yield return Shot("t_shard_break"); Run(48); Assert.IsTrue(!s || !s.gameObject.activeSelf);
         }
 
+        [UnityTest] public IEnumerator 三颗碎星_轮流出招()
+        {
+            Ready(); Put(97, 57.65f); Run(5); ClearFoes(); var all = new[] { Foe<ShardStar>(-7, 1.6f), Foe<ShardStar>(0, 3.6f), Foe<ShardStar>(6.6f, 1.2f) }; var was = new bool[3]; int volleys = 0, since = 999, gap = 999;
+            for (int i = 0; i < 1800; i++)
+            {
+                p.HealFull(); Run(1); since++; int tell = all.Count(s => s.Current == ShardStar.State.Tell); Assert.LessOrEqual(tell, 1, "同一时间只有一颗在瞄准");
+                for (int k = 0; k < 3; k++) { bool f = all[k].Current == ShardStar.State.Fire; if (f && !was[k]) { if (volleys++ > 0) gap = Mathf.Min(gap, since); since = 0; } was[k] = f; }
+            }
+            Assert.IsTrue(all.All(s => s.Alive)); Assert.That(volleys, Is.InRange(18, 24), "每颗约 4 秒一轮"); Assert.GreaterOrEqual(gap, 36, "两轮光刺之间至少隔一个完整的预兆"); Debug.Log($"[Bot] 三颗碎星 30 秒射 {volleys} 轮，最短隔 {gap / 60f:0.00} 秒"); yield return null;
+        }
+
         [UnityTest] public IEnumerator 栅栏挡路_冲刺撞开()
         {
             Ready(); Put(53f); Run(40, 1); Assert.Less(p.pos.x, 54.66f); yield return Shot("t_fence");

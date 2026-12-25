@@ -51,7 +51,8 @@ MonoBehaviour:
   pos: {x: 0, y: 0}
   prev: {x: 0, y: 0}
   maxHp: 3
-  cycle: 150
+  cycle: 240
+  maxAttacking: 1
   range: 9.5
   spread: 22
   body: {fileID: 7489888134255060173}

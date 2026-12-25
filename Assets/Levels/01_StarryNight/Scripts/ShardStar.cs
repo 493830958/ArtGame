@@ -2,11 +2,11 @@ using UnityEngine;
 
 namespace ArtGame.StarryNight
 {
-    /// <summary>碎星：悬浮；收拢 → 收紧（锁定主角位置）→ 亮起 → 射出三道光刺。随时可以打。</summary>
+    /// <summary>碎星：悬浮；收拢 → 收紧（锁定主角位置）→ 亮起 → 射出三道光刺。随时可以打。几颗在一起时轮流出招，光刺不会从两边同时过来。</summary>
     public class ShardStar : Entity, IHittable, IFoe
     {
         public enum State { Float, Tell, Fire, Hit, Dying }
-        public int maxHp = 3, cycle = 150; public float range = 9.5f, spread = 22f; public SpriteRenderer body; public SpriteRenderer[] aims;
+        public int maxHp = 3, cycle = 240; [Tooltip("附近已有几个敌人在出招时，自己先不瞄准")] public int maxAttacking = 1; public float range = 9.5f, spread = 22f; public SpriteRenderer body; public SpriteRenderer[] aims;
         public State Current { get; private set; }
         public int Hp { get; private set; }
         public bool Alive => Current != State.Dying; public bool Attacking => Current == State.Tell;
@@ -33,7 +33,7 @@ namespace ArtGame.StarryNight
             if (wait > 0) wait--; bob++; var p = Game.I.player; var c = p.pos + Vector2.up * .8f;
             switch (Current)
             {
-                case State.Float: if (wait <= 0 && Vector2.Distance(c, pos) < range && p.Current != Player.State.Down && Foes.Attacking < 2) Enter(State.Tell); break;
+                case State.Float: if (wait <= 0 && Vector2.Distance(c, pos) < range && p.Current != Player.State.Down && Foes.Attacking < maxAttacking) Enter(State.Tell); break;
                 case State.Tell:
                     if (t == 14) { locked = true; aim = Mathf.Atan2(c.y - pos.y, c.x - pos.x) * Mathf.Rad2Deg; }
                     if (anim.Done)
