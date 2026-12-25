@@ -4,8 +4,19 @@ using UnityEngine;
 
 namespace ArtGame
 {
-    [Serializable] public class Frame { public Sprite sprite; public int ticks = 3; public string label; }
-    [Serializable] public class Clip { public string name; public Frame[] frames; }
+    /// <summary>动作的一个阶段。判定只看阶段编号和时长；subs 是同一阶段里的细分图，只让画面更顺。</summary>
+    [Serializable] public class Frame
+    {
+        public Sprite sprite; public Sprite[] subs; public int ticks = 3; public string label;
+        public Sprite At(int tick) => subs == null || subs.Length < 2 ? sprite : subs[Mathf.Clamp(tick * subs.Length / Mathf.Max(1, ticks), 0, subs.Length - 1)];
+    }
+    [Serializable] public class Clip
+    {
+        public string name; public Frame[] frames;
+        public int Length { get { int n = 0; foreach (var f in frames) n += f.ticks; return n; } }
+        /// <summary>整段动作的第 t 帧是哪张图。</summary>
+        public Sprite At(float t) { foreach (var f in frames) { if (t < f.ticks) return f.At(Mathf.Max(0, (int)t)); t -= f.ticks; } var l = frames[frames.Length - 1]; return l.At(l.ticks); }
+    }
 
     /// <summary>逐帧动画与特效图。由菜单“ArtGame”从 manifest.json 生成，时长单位是 1/60 秒。</summary>
     public class ClipLibrary : ScriptableObject
@@ -62,13 +73,16 @@ namespace ArtGame
         public void Tick()
         {
             if (clip == null || Done) return;
-            if (++FrameTick < clip.frames[Index].ticks) return;
+            if (++FrameTick < clip.frames[Index].ticks) { Show(); return; }
             if (Index + 1 < from + count) { Index++; FrameTick = 0; }
             else if (loop) { Index = from; FrameTick = 0; }
             else { Done = true; return; }
             Show();
         }
 
-        void Show() { r.sprite = clip.frames[Index].sprite; }
+        /// <summary>停在某个阶段，画面取整段动作的第 time 帧（空中按速度选图时用）。</summary>
+        public void HoldAt(Clip c, int index, float time) { Hold(c, index); r.sprite = c.At(time); }
+
+        void Show() { r.sprite = clip.frames[Index].At(FrameTick); }
     }
 }

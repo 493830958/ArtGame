@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace ArtGame.EditorTools
 {
-    [Serializable] public class ManifestItem { public string name; public float ppu, px, py; public int w, h, index, ticks; public string clip, label; public bool data; }
+    [Serializable] public class ManifestItem { public string name; public float ppu, px, py; public int w, h, index, sub, ticks; public string clip, label; public bool data; }
     [Serializable] public class Manifest { public ManifestItem[] items; }
 
     /// <summary>每个 Art/Generated 文件夹里的图按各自的 manifest.json 自动设置尺寸和枢轴。</summary>
@@ -24,7 +24,7 @@ namespace ArtGame.EditorTools
             return c.map;
         }
 
-        public override uint GetVersion() => 3;
+        public override uint GetVersion() => 4;
 
         void OnPreprocessTexture()
         {
@@ -40,7 +40,7 @@ namespace ArtGame.EditorTools
             ti.textureType = TextureImporterType.Sprite; ti.spriteImportMode = SpriteImportMode.Single; ti.spritePixelsPerUnit = m.ppu; ti.wrapMode = TextureWrapMode.Clamp; ti.alphaIsTransparency = false;
             var s = new TextureImporterSettings(); ti.ReadTextureSettings(s);
             s.spriteAlignment = (int)SpriteAlignment.Custom; s.spritePivot = new Vector2(m.px, m.py); s.spriteMeshType = SpriteMeshType.FullRect; s.spriteGenerateFallbackPhysicsShape = false; ti.SetTextureSettings(s);
-            ti.textureCompression = m.w * m.h > 1500000 ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
+            ti.textureCompression = m.w % 4 == 0 && m.h % 4 == 0 || m.w * m.h > 1500000 ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
         }
     }
 }

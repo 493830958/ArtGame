@@ -25,7 +25,7 @@ namespace ArtGame
         public int hurtSafeTicks = 60;
         public float hurtDistance = 1.2f;
 
-        public SpriteRenderer body;
+        public SpriteRenderer body; [Tooltip("身后很淡的亮光，让深色衣服不陷进夜色")] public SpriteRenderer halo; const float HaloAlpha = .08f;
         public Vector2 size = new Vector2(.62f, 1.45f);
         [Tooltip("开场还没有画笔：只能走和跳")] public bool startBare;
 
@@ -60,7 +60,7 @@ namespace ArtGame
         Vector2 vel;
         int t, stage, coyote, jumpBuf, atkBuf, dashBuf, castBuf, dashCd, safe, dropTicks, slowFall, landed = 99, airTicks;
         bool airDashed, jumping, hoverUsed, hovering, stroked; int whirlBuf, rideBlock, boost, groundTicks; float rideS, rideW, flingX; Stream stream, blocked;
-        Vector2 safePos; Solid safeSolid; SpriteRenderer whirlF, whirlB;
+        Vector2 safePos; Solid safeSolid; string tail; float airShown; bool airNew = true; int fading;
         string Hero(string n) => Bare ? n + "Bare" : n;
         readonly HashSet<IHittable> struck = new HashSet<IHittable>();
 
@@ -75,7 +75,6 @@ namespace ArtGame
         {
             lib = Game.I.lib; anim = new SpriteAnim(body); mpb = new MaterialPropertyBlock();
             Hp = maxHp; Grounded = true; Bare = startBare; safePos = pos; Enter(State.Wake);
-            whirlB = Fx.Make("旋风笔触后", null, pos, 9, lib.actor); whirlF = Fx.Make("旋风笔触前", null, pos, 11, lib.actor); whirlB.transform.SetParent(transform, true); whirlF.transform.SetParent(transform, true);
         }
 
         /// <summary>捡起画笔。</summary>
@@ -102,7 +101,7 @@ namespace ArtGame
         // ---------------------------------------------------------------- 状态
         void Enter(State s)
         {
-            Current = s; t = 0;
+            Current = s; t = 0; tail = null; fading = 0; airNew = true; body.color = Color.white;
             switch (s)
             {
                 case State.Wake: vel = Vector2.zero; flingX = 0; anim.Play(lib.Clip(Hero("Hero_Wake"))); break;
@@ -110,7 +109,7 @@ namespace ArtGame
                     dashBuf = 0; dashCd = dashCooldown; vel = Vector2.zero; flingX = 0; jumping = false; Sfx.Play("Dash");
                     if (!Grounded) airDashed = true;
                     if (inp.x != 0) Facing = (int)Mathf.Sign(inp.x);
-                    anim.Play(lib.Clip("Hero_Dash"));
+                    anim.Play(lib.Clip("Hero_Dash")); Fx.Stroke(this, "DashTrail", 9, () => !(Current == State.Dash && t < dashTicks));
                     break;
                 case State.Cast:
                     castBuf = 0; vel.x = 0; if (inp.x != 0) Facing = (int)Mathf.Sign(inp.x);
@@ -121,16 +120,21 @@ namespace ArtGame
                     whirlBuf = 0; dashCd = dashCooldown; vel = Vector2.zero; flingX = 0; jumping = false; struck.Clear();
                     if (!Grounded) airDashed = true;
                     if (inp.x != 0) Facing = (int)Mathf.Sign(inp.x);
-                    anim.Play(lib.Clip("Hero_Whirl")); Sfx.Play("Whirl");
+                    anim.Play(lib.Clip("Hero_Whirl")); Swirl(); Sfx.Play("Whirl");
                     break;
                 case State.Hurt: anim.Play(lib.Clip("Hero_Hurt")); break;
                 case State.Down: anim.Play(lib.Clip("Hero_Down")); break;
             }
         }
 
+        /// <summary>绕着身体的三股天空颜料，一半在身后、一半在身前；刹停后留在原地散掉。</summary>
+        void Swirl() { Fx.Stroke(this, "WhirlB", 9, () => !Whirling); Fx.Stroke(this, "WhirlF", 11, () => !Whirling); }
+        /// <summary>动作做完后回到站立的收尾。只是画面，任何按键都会立刻打断它。</summary>
+        void Rest(string clip) { landed = 99; Current = State.Normal; tail = clip; airNew = true; }
+
         void StartAttack(int s)
         {
-            atkBuf = 0; stage = s; Current = State.Attack; t = 0; struck.Clear();
+            tail = null; airNew = true; atkBuf = 0; stage = s; Current = State.Attack; t = 0; struck.Clear();
             if (inp.x != 0) Facing = (int)Mathf.Sign(inp.x);
             anim.Play(lib.Clip("Hero_Combo"), false, StageFrom[s], StageCount[s]);
             if (Grounded) hovering = false; else if (s == 0) { hovering = !hoverUsed; hoverUsed = true; }
@@ -208,14 +212,18 @@ namespace ArtGame
         {
             if (!Grounded)
             {
-                airTicks++;
+                airTicks++; tail = null;
                 int f = vel.y > 0 ? (jumping && airTicks <= 2 ? 0 : vel.y > JumpVel * .62f ? 1 : vel.y > JumpVel * .28f ? 2 : 3) : vel.y > -4f ? 3 : vel.y > -10f ? 4 : 5;
-                anim.Hold(lib.Clip(Hero("Hero_Jump")), f);
+                // 画面按速度连续选图：上升对应动作的 0–23 帧，下落对应 23–42 帧
+                float want = vel.y > 0 ? Mathf.Lerp(jumping ? 1 : 12, 23, 1 - vel.y / JumpVel) : 23 + 18.9f * Mathf.Clamp01(-vel.y / (2 * jumpHeight / FallTime));
+                airShown = airNew ? want : Mathf.MoveTowards(airShown, want, 3); airNew = false;
+                anim.HoldAt(lib.Clip(Hero("Hero_Jump")), f, airShown);
                 return;
             }
-            airTicks = 0;
-            if (inp.x != 0) { anim.Play(lib.Clip(Hero("Hero_Run")), true, 0, -1, false); if (landed > 0) anim.Tick(); }
-            else if (landed < 9) anim.Hold(lib.Clip(Hero("Hero_Jump")), landed < 4 ? 6 : 7);
+            airTicks = 0; airNew = true;
+            if (inp.x != 0) { tail = null; anim.Play(lib.Clip(Hero("Hero_Run")), true, 0, -1, false); if (landed > 0) anim.Tick(); }
+            else if (landed < 9) { anim.HoldAt(lib.Clip(Hero("Hero_Jump")), landed < 4 ? 6 : 7, 42 + landed); tail = Hero("Hero_JumpEnd"); }
+            else if (tail != null) { anim.Play(lib.Clip(tail), false, 0, -1, false); anim.Tick(); if (anim.Done) tail = null; }
             else { anim.Play(lib.Clip(Hero("Hero_Idle")), true, 0, -1, false); anim.Tick(); }
         }
 
@@ -228,10 +236,11 @@ namespace ArtGame
             {
                 if (anim.FrameTick == 0)
                 {
-                    Fx.Slash(this, "Slash_" + active);
+                    Fx.Stroke(this, "Slash_" + active);
                     if (!stroked) { stroked = true; onFirstStroke?.Invoke(); }
-                    if (stage == 2 && Grounded) { Game.I.cam.Shake(.12f, 8); Fx.Burst(pos + new Vector2(Facing * 1.8f, .1f), 7, .55f); }
+                    if (stage == 2 && Grounded) Game.I.cam.Shake(.12f, 8);
                 }
+                if (anim.FrameTick == 2 && stage == 2 && Grounded) Fx.Play(lib, "Splash", pos, Facing, 14);
                 Strike(new Rect(Facing > 0 ? pos.x + .1f : pos.x - (stage == 2 ? 2.3f : 2.05f), pos.y - .1f, (stage == 2 ? 2.2f : 1.95f), 2.3f), StageDamage[stage], StageStop[stage]);
             }
             bool recover = anim.Index > active;
@@ -243,7 +252,7 @@ namespace ArtGame
                 if (stage < 2 && TryJump()) { Current = State.Normal; Animate(); return; }
             }
             anim.Tick();
-            if (anim.Done) { landed = 99; Current = State.Normal; }
+            if (anim.Done) Rest(stage == 0 ? "Hero_Combo1End" : stage == 1 ? "Hero_Combo2End" : "Hero_ComboEnd");
         }
 
         void Strike(Rect r, int dmg, int stop)
@@ -272,7 +281,6 @@ namespace ArtGame
                 Breakable.BreakAhead(new Rect(pos.x + (Facing > 0 ? 0 : -1.0f), pos.y, 1.0f, size.y), Facing);
                 var m = Mover.Move(ref pos, size, new Vector2(Facing * dashDistance / dashTicks, 0));
                 Grounded = m.grounded; if (Grounded) { coyote = coyoteTicks; Landed(m); }
-                if (t % 3 == 1) Fx.Afterimage(body);
             }
             else
             {
@@ -282,7 +290,7 @@ namespace ArtGame
                 if (inp.x != 0 && t >= dashTicks + 3) { landed = 99; Current = State.Normal; return; }
             }
             anim.Tick();
-            if (anim.Done) { landed = 99; Current = State.Normal; }
+            if (anim.Done) Rest("Hero_DashEnd");
         }
 
         void TickDashOrWhirl() { if (Current == State.Whirl) TickWhirl(); else TickDash(); }
@@ -296,7 +304,7 @@ namespace ArtGame
                 vel.y = 0; Breakable.BreakAhead(new Rect(pos.x + (Facing > 0 ? 0 : -1.0f), pos.y, 1.0f, size.y), Facing);
                 Mover.PassSoft = true; var m = Mover.Move(ref pos, size, new Vector2(Facing * whirlDistance / whirlTicks, 0)); Mover.PassSoft = false;
                 Grounded = m.grounded; if (Grounded) { coyote = coyoteTicks; Landed(m); }
-                WhirlHit(); if (t % 3 == 1) Fx.Afterimage(body);
+                WhirlHit();
                 if (inside) { t = whirlTicks - 1; return; }
             }
             else
@@ -305,7 +313,7 @@ namespace ArtGame
                 if (t >= whirlFreeAt) { if (TryJump()) { Current = State.Normal; Animate(); return; } if (atkBuf > 0) { StartAttack(0); TickAttack(); return; } if (inp.x != 0) { landed = 99; Current = State.Normal; return; } }
             }
             anim.Tick();
-            if (anim.Done) { landed = 99; Current = State.Normal; }
+            if (anim.Done) Rest("Hero_WhirlEnd");
         }
         void WhirlHit()
         {
@@ -334,8 +342,8 @@ namespace ArtGame
             var tan = stream.Tangent(rideS); var n = new Vector2(-tan.y, tan.x); float v = stream.Speed(rideS);
             // 方向键指向哪边，就往通道的哪一侧靠
             float want = Vector2.Dot(new Vector2(inp.x, (inp.up ? 1 : 0) - (inp.down ? 1 : 0)), n); if (Mathf.Abs(want) > .25f) rideW = Mathf.MoveTowards(rideW, Mathf.Sign(want) * stream.lane, 5.5f / 60f);
-            if ((dashBuf > 0 || whirlBuf > 0) && dashCd <= 0) { dashBuf = whirlBuf = 0; dashCd = dashCooldown; boost = whirlTicks; struck.Clear(); anim.Play(lib.Clip(HasWhirl ? "Hero_Whirl" : "Hero_Dash")); Sfx.Play("Whirl"); }
-            if (boost > 0) { boost--; v += whirlDistance * 60f / whirlTicks * .8f; WhirlHit(); if (t % 3 == 1) Fx.Afterimage(body); }
+            if ((dashBuf > 0 || whirlBuf > 0) && dashCd <= 0) { dashBuf = whirlBuf = 0; dashCd = dashCooldown; boost = whirlTicks; struck.Clear(); anim.Play(lib.Clip(HasWhirl ? "Hero_Whirl" : "Hero_Dash")); Swirl(); Sfx.Play("Whirl"); }
+            if (boost > 0) { boost--; v += whirlDistance * 60f / whirlTicks * .8f; WhirlHit(); }
             rideS += v / 60f; if (Mathf.Abs(tan.x) > .15f) Facing = tan.x > 0 ? 1 : -1; vel = tan * v;
             if (jumpBuf > 0 && t > 8) { jumpBuf = 0; Leave(tan * v * .55f + Vector2.up * JumpVel * .8f, 26); jumping = true; Sfx.Play("Jump", .7f); return; }
             if (rideS >= stream.Length - .05f) { pos = stream.At(stream.Length) + n * rideW - Vector2.up * .75f; Leave(tan * v, 40); return; }
@@ -353,12 +361,16 @@ namespace ArtGame
             if (anim.Index == 1 && anim.FrameTick == 0)
             {
                 if (Paint <= 0) { Game.I.hud.DenyPaint(); landed = 99; Current = State.Normal; return; }
-                Paint--; Sfx.Play("Cast"); Fx.Slash(this, "CastArc");
+                Fx.Stroke(this, "CastArc");
+            }
+            if (anim.Index == 1 && anim.FrameTick == 2)      // 笔甩到身前，颜料才离笔
+            {
+                Paint--; Sfx.Play("Cast");
                 Shot.Spawn(pos + new Vector2(Facing * 1.7f, 1.0f), Facing);
             }
             if (anim.Index >= 3) { if (TryDash()) { TickDashOrWhirl(); return; } if (TryJump()) { Current = State.Normal; Animate(); return; } }
             anim.Tick();
-            if (anim.Done) { landed = 99; Current = State.Normal; }
+            if (anim.Done) Rest("Hero_CastEnd");
         }
 
         void TickHurt()
@@ -366,14 +378,16 @@ namespace ArtGame
             Physics(t < 11 ? -Facing * hurtDistance * 60f / 11f : 0);
             if (t >= 16 && (inp.x != 0 || inp.Any)) { landed = 99; Current = State.Normal; return; }
             anim.Tick();
-            if (anim.Done) { landed = 99; Current = State.Normal; }
+            if (anim.Done) Rest("Hero_HurtEnd");
         }
 
+        /// <summary>倒下 84 帧，再用 26 帧淡出；中途按任意键可以直接重来。</summary>
         void TickDown()
         {
             if (Grounded || !float.IsNegativeInfinity(Mover.GroundBelow(pos.x, pos.y))) Physics(0);
             anim.Tick();
-            if (anim.Done || (t > 20 && inp.Any)) Respawn();
+            if (anim.Done) { fading++; body.color = new Color(1, 1, 1, 1 - Mathf.SmoothStep(0, 1, fading / 26f)); }
+            if (fading >= 26 || (t > 20 && inp.Any)) Respawn();
         }
 
         void Respawn()
@@ -446,14 +460,10 @@ namespace ArtGame
         {
             base.Sync(a);
             body.flipX = Facing < 0;
-            if (whirlF)
-            {
-                bool on = (Current == State.Whirl || Riding && boost > 0) && anim.Name == "Hero_Whirl" && anim.Index < 5; whirlF.enabled = whirlB.enabled = on;
-                if (on) { whirlF.sprite = lib.Sprite("WhirlFx_F_" + anim.Index); whirlB.sprite = lib.Sprite("WhirlFx_B_" + anim.Index); whirlF.flipX = whirlB.flipX = Facing < 0; }
-            }
-            // 无敌期间只让亮边每秒明暗 3 次，身体不闪烁
-            float dim = safe > 0 && Current != State.Hurt && Current != State.Down ? .5f - .5f * Mathf.Cos(safe / 60f * 3 * 2 * Mathf.PI) : 0;
-            body.GetPropertyBlock(mpb); mpb.SetFloat("_RimDim", dim); body.SetPropertyBlock(mpb);
+            // 无敌期间只在身体外缘画一圈淡黄亮边，每秒明暗 3 次，身体不闪烁
+            float rim = safe > 0 && Current != State.Down ? .5f - .5f * Mathf.Cos((hurtSafeTicks - safe) / 60f * 3 * 2 * Mathf.PI) : 0;
+            if (halo) { var c = halo.color; c.a = HaloAlpha * (Current == State.Wake ? 0 : body.color.a) * (Current == State.Down ? Mathf.Clamp01(1 - t / 60f) : 1); halo.color = c; }
+            body.GetPropertyBlock(mpb); mpb.SetFloat("_Rim", rim); body.SetPropertyBlock(mpb);
         }
     }
 }

@@ -59,5 +59,14 @@ namespace ArtGame.StarryNight.Tests
             yield return Hold(.1f, Key.DownArrow, Key.S); Assert.IsTrue(input.Consume().down, "S 照常能用");
             yield return Hold(.1f, Key.DownArrow, Key.W); Assert.IsTrue(input.Consume().up, "W 照常能用");
         }
+
+        /// <summary>按着 A 时，系统报告键盘布局变了、鼠标断开又连上，都不该让主角停下。</summary>
+        [UnityTest] public IEnumerator 按住A时_无关的设备变化不会打断走路()
+        {
+            GameInput.ResetFresh(); SceneManager.LoadScene("StarryNight"); yield return null; var p = Game.I.player; yield return Hold(1.2f);
+            float x0 = p.pos.x; yield return Hold(.07f, Key.A); InputSystem.QueueConfigChangeEvent(kb); yield return new WaitForSeconds(.3f); float a = x0 - p.pos.x;
+            yield return Hold(.2f); x0 = p.pos.x; yield return Hold(.07f, Key.D); var m = InputSystem.AddDevice<Mouse>(); yield return null; InputSystem.RemoveDevice(m); yield return new WaitForSeconds(.3f); float d = p.pos.x - x0;
+            Assert.Greater(a, 1.5f, "键盘布局变化后应当继续向左"); Assert.Greater(d, 1.5f, "鼠标插拔后应当继续向右");
+        }
     }
 }

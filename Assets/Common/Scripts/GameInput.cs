@@ -34,7 +34,14 @@ namespace ArtGame
 
         void OnEnable() { InputSystem.onDeviceChange += OnDevice; DisableIme(); }
         void OnDisable() { InputSystem.onDeviceChange -= OnDevice; }
-        void OnDevice(InputDevice d, InputDeviceChange c) { ResetFresh(); if (c == InputDeviceChange.Added) DisableIme(); }
+        /// <summary>只有键盘、手柄真的断开或接上才重置。切换输入法时系统会报告 ConfigurationChanged，
+        /// 那时重置会让正按着的 A、D 突然失效。</summary>
+        void OnDevice(InputDevice d, InputDeviceChange c)
+        {
+            if (!(d is Keyboard || d is Gamepad)) return;
+            if (c == InputDeviceChange.Added || c == InputDeviceChange.Removed || c == InputDeviceChange.Disconnected || c == InputDeviceChange.Reconnected) ResetFresh();
+            if (c == InputDeviceChange.Added || c == InputDeviceChange.Reconnected || c == InputDeviceChange.ConfigurationChanged) DisableIme();
+        }
         void OnApplicationFocus(bool focus) { ResetFresh(); latched = default; if (focus) DisableIme(); }
 
         /// <summary>游戏里不需要打字，关掉输入法，免得中文输入法抢走 A、D、J、K、L。</summary>

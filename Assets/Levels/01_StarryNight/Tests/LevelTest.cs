@@ -43,12 +43,12 @@ namespace ArtGame.StarryNight.Tests
             }
         }
 
-        protected IEnumerator Shot(string name)
+        protected IEnumerator Shot(string name, int w = 1600, int h = 900)
         {
             var folder = Environment.GetEnvironmentVariable("STARRY_SHOTS"); if (string.IsNullOrEmpty(folder)) yield break;
             g.Sync(1); yield return null; yield return null;      // 先摆好镜头再等一帧，让跟着镜头显示的笔触就位
-            var rt = new RenderTexture(1600, 900, 24); var c = g.cam.cam; c.targetTexture = rt; c.aspect = 16f / 9; g.Sync(1); if (g.hud.gameObject.activeInHierarchy) g.hud.Refresh(); c.Render();
-            RenderTexture.active = rt; var t = new Texture2D(1600, 900, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0); t.Apply(); RenderTexture.active = null; c.targetTexture = null;
+            var rt = new RenderTexture(w, h, 24); var c = g.cam.cam; c.targetTexture = rt; c.aspect = (float)w / h; g.Sync(1); if (g.hud.gameObject.activeInHierarchy) g.hud.Refresh(); c.Render();
+            RenderTexture.active = rt; var t = new Texture2D(w, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); t.Apply(); RenderTexture.active = null; c.targetTexture = null;
             File.WriteAllBytes(Path.Combine(folder, name + ".png"), t.EncodeToPNG()); UnityEngine.Object.Destroy(rt); UnityEngine.Object.Destroy(t);
         }
     }

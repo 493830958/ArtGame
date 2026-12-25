@@ -36,7 +36,7 @@ namespace ArtGame.EditorTools
             Folder(root + "/Data"); string p = root + "/Data/" + name + ".asset"; var lib = AssetDatabase.LoadAssetAtPath<ClipLibrary>(p);
             if (!lib) { lib = ScriptableObject.CreateInstance<ClipLibrary>(); AssetDatabase.CreateAsset(lib, p); }
             var items = ArtImporter.Map(root).Values.Where(i => !i.data).ToArray(); Sprite S(string n) => Load<Sprite>(root, n);
-            lib.clips = items.Where(i => !string.IsNullOrEmpty(i.clip)).GroupBy(i => i.clip).Select(g => new Clip { name = g.Key, frames = g.OrderBy(i => i.index).Select(i => new Frame { sprite = S(i.name), ticks = i.ticks, label = i.label }).ToArray() }).ToArray();
+            lib.clips = items.Where(i => !string.IsNullOrEmpty(i.clip)).GroupBy(i => i.clip).Select(g => new Clip { name = g.Key, frames = g.GroupBy(i => i.index).OrderBy(q => q.Key).Select(q => { var o = q.OrderBy(i => i.sub).ToArray(); return new Frame { sprite = S(o[0].name), subs = o.Select(i => S(i.name)).ToArray(), ticks = o[0].ticks, label = o[0].label }; }).ToArray() }).ToArray();
             lib.sprites = root == Common ? items.Where(i => string.IsNullOrEmpty(i.clip)).Select(i => S(i.name)).ToArray() : new Sprite[0];
             lib.painted = Mat(Common, "Painted", "ArtGame/Painted"); lib.actor = Mat(Common, "Actor", "ArtGame/Actor"); lib.glow = Mat(Common, "Glow", "ArtGame/Glow");
             EditorUtility.SetDirty(lib); return lib;

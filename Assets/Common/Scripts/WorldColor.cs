@@ -10,7 +10,7 @@ namespace ArtGame
         public Texture2D noise;
         [Tooltip("减弱画面流动：关闭天空笔触的流动")] public bool reduceMotion;
 
-        class Spot { public Vector2 p; public float r, target, speed; public Vector4 clip; }
+        class Spot { public Vector2 p; public float r, target, speed; public Vector4 clip; public bool grow; public int t; }
         static readonly Vector4 Everywhere = new Vector4(-9999, -9999, 9999, 9999);
         readonly List<Spot> spots = new List<Spot>();
         readonly Vector4[] data = new Vector4[Max], clips = new Vector4[Max];
@@ -32,11 +32,16 @@ namespace ArtGame
             }
             spots.Add(new Spot { p = p, target = radius, speed = radius / Mathf.Max(.01f, seconds), clip = q });
         }
+        // 主线星点亮：起步慢、越来越快，2 秒到 23 单位
+        const float GrowRadius = 23, GrowSeconds = 2, GrowPower = 1.55f;
+        /// <summary>主线星的恢复圈走到 d 单位远需要几秒。</summary>
+        public static float GrowTime(float d) => GrowSeconds * Mathf.Pow(Mathf.Max(0, d) / GrowRadius, 1 / GrowPower);
+        public void RevealGrowing(Vector2 p, float radius, Rect? clip = null) { Reveal(p, radius, 1, clip); spots[spots.Count - 1].grow = true; }
         static bool Inside(Spot s, Vector4 c) => s.p.x - s.target >= c.x && s.p.y - s.target >= c.y && s.p.x + s.target <= c.z && s.p.y + s.target <= c.w;
 
         public void Tick()
         {
-            foreach (var s in spots) s.r = Mathf.MoveTowards(s.r, s.target, s.speed / 60f);
+            foreach (var s in spots) s.r = s.grow ? Mathf.Min(s.target, GrowRadius * Mathf.Pow(++s.t / 60f / GrowSeconds, GrowPower)) : Mathf.MoveTowards(s.r, s.target, s.speed / 60f);
             Push();
         }
 
@@ -49,7 +54,7 @@ namespace ArtGame
 
         void Push()
         {
-            for (int i = 0; i < spots.Count; i++) data[i] = new Vector4(spots[i].p.x, spots[i].p.y, spots[i].r, 0);
+            for (int i = 0; i < spots.Count; i++) data[i] = new Vector4(spots[i].p.x, spots[i].p.y, spots[i].r, spots[i].grow ? Mathf.Min(spots[i].target, GrowRadius * Mathf.Pow(Mathf.Max(0, spots[i].t - 30) / 60f / GrowSeconds, GrowPower)) : 0);      // w：半秒前的半径，远处的窗户跟着它亮
             for (int i = 0; i < spots.Count; i++) clips[i] = spots[i].clip;
             Shader.SetGlobalVectorArray(Id, data);
             Shader.SetGlobalVectorArray(IdC, clips);

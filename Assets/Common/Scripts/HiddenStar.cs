@@ -18,7 +18,7 @@ namespace ArtGame
         {
             float k = got ? 1 - t / 26f : 1;
             transform.position = new Vector3(pos.x, pos.y + .12f * Mathf.Sin(t * .05f) + (got ? t * .04f : 0), 0);
-            lit.color = new Color(1, 1, 1, k); glow.color = new Color(1, .86f, .42f, .4f * k);
+            lit.color = new Color(1, 1, 1, k); if (glow) glow.color = new Color(1, .86f, .42f, .4f * k);
         }
     }
 }

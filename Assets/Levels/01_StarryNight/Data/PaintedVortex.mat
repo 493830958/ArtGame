@@ -36,8 +36,9 @@ Material:
     m_Floats:
     - _Fade: 1
     - _Flow: 1
-    - _FlowPeriod: 3.2
+    - _FlowPeriod: 2
     - _Fog: 0
+    - _Late: 0
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _FlowAmount: {r: 0.016, g: 0.016, b: 0, a: 0}

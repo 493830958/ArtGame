@@ -16,178 +16,366 @@ MonoBehaviour:
   - name: Curl_Break
     frames:
     - sprite: {fileID: 21300000, guid: 00533604b1e6a4ebeadaac68f4d7e5f8, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 00533604b1e6a4ebeadaac68f4d7e5f8, type: 3}
       ticks: 4
       label: "\u6563\u5F00"
     - sprite: {fileID: 21300000, guid: b76d87450c82145bc8914aafee5a38d4, type: 3}
+      subs:
+      - {fileID: 21300000, guid: b76d87450c82145bc8914aafee5a38d4, type: 3}
       ticks: 4
       label: "\u6563\u5F00"
   - name: Curl_Bump
     frames:
     - sprite: {fileID: 21300000, guid: 69bc5560d474946fe94490a8b4874ad5, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 69bc5560d474946fe94490a8b4874ad5, type: 3}
       ticks: 4
       label: "\u649E\u5899"
   - name: Curl_Deflect
     frames:
     - sprite: {fileID: 21300000, guid: d633e03f4d0944b79b15d45a30585597, type: 3}
+      subs:
+      - {fileID: 21300000, guid: d633e03f4d0944b79b15d45a30585597, type: 3}
       ticks: 8
       label: "\u6B63\u9762\u5F39\u5F00"
   - name: Curl_Dizzy
     frames:
     - sprite: {fileID: 21300000, guid: d87716e10e30c4561a3a7375fc24a114, type: 3}
+      subs:
+      - {fileID: 21300000, guid: d87716e10e30c4561a3a7375fc24a114, type: 3}
       ticks: 12
       label: "\u6655\u7729 \xB7 \u4E00"
     - sprite: {fileID: 21300000, guid: 459c934a40f0e4787ad7e5f9b8d1fe5d, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 459c934a40f0e4787ad7e5f9b8d1fe5d, type: 3}
       ticks: 12
       label: "\u6655\u7729 \xB7 \u4E8C"
   - name: Curl_Hit
     frames:
     - sprite: {fileID: 21300000, guid: 647d74ceb1a3d4438b1bc265238596c2, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 647d74ceb1a3d4438b1bc265238596c2, type: 3}
       ticks: 8
       label: "\u53D7\u51FB"
   - name: Curl_Rebound
     frames:
     - sprite: {fileID: 21300000, guid: 7141ac1543ace449e81aa601a5083397, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 7141ac1543ace449e81aa601a5083397, type: 3}
       ticks: 10
       label: "\u5F39\u56DE"
   - name: Curl_Recover
     frames:
     - sprite: {fileID: 21300000, guid: b691151cfa6a548c6a5e526f377a1b29, type: 3}
+      subs:
+      - {fileID: 21300000, guid: b691151cfa6a548c6a5e526f377a1b29, type: 3}
       ticks: 14
       label: "\u5377\u56DE"
   - name: Curl_Roll
     frames:
     - sprite: {fileID: 21300000, guid: 6d707244a517642a9971fb536f2a2244, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 6d707244a517642a9971fb536f2a2244, type: 3}
       ticks: 8
       label: "\u6EDA\u52A8 \xB7 0\xB0"
     - sprite: {fileID: 21300000, guid: ead3b1ae76f934500ae25ac012a5642b, type: 3}
+      subs:
+      - {fileID: 21300000, guid: ead3b1ae76f934500ae25ac012a5642b, type: 3}
       ticks: 8
       label: "\u6EDA\u52A8 \xB7 90\xB0"
     - sprite: {fileID: 21300000, guid: 663a6a980c0b441b0a3444ff8ca49d2b, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 663a6a980c0b441b0a3444ff8ca49d2b, type: 3}
       ticks: 8
       label: "\u6EDA\u52A8 \xB7 180\xB0"
     - sprite: {fileID: 21300000, guid: fdd6b45e34916487b9796f7f99e25336, type: 3}
+      subs:
+      - {fileID: 21300000, guid: fdd6b45e34916487b9796f7f99e25336, type: 3}
       ticks: 8
       label: "\u6EDA\u52A8 \xB7 270\xB0"
   - name: Curl_Tell
     frames:
     - sprite: {fileID: 21300000, guid: b18fc967e7d844c24ba10abc58c7d05d, type: 3}
+      subs:
+      - {fileID: 21300000, guid: b18fc967e7d844c24ba10abc58c7d05d, type: 3}
       ticks: 10
       label: "\u505C\u4F4F"
     - sprite: {fileID: 21300000, guid: 54adef8b1fee849398da26d2ef0382ff, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 54adef8b1fee849398da26d2ef0382ff, type: 3}
       ticks: 14
       label: "\u539F\u5730\u6253\u8F6C"
     - sprite: {fileID: 21300000, guid: 97bbe6103d0734be28bfd8ba3b089d75, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 97bbe6103d0734be28bfd8ba3b089d75, type: 3}
       ticks: 12
       label: "\u538B\u4F4E"
   - name: Curl_Walk
     frames:
     - sprite: {fileID: 21300000, guid: 48539cf250cc1403bad05f0f89309975, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 48539cf250cc1403bad05f0f89309975, type: 3}
       ticks: 16
       label: "\u5DE1\u6E38 \xB7 \u4E00"
     - sprite: {fileID: 21300000, guid: ffda68c1fc03c4fe181d06bc494f99d1, type: 3}
+      subs:
+      - {fileID: 21300000, guid: ffda68c1fc03c4fe181d06bc494f99d1, type: 3}
       ticks: 16
       label: "\u5DE1\u6E38 \xB7 \u4E8C"
   - name: Shade_Break
     frames:
     - sprite: {fileID: 21300000, guid: bef0ba7b8c27348d183ddf4ad0b7865b, type: 3}
-      ticks: 4
-      label: "\u88C2\u5F00"
-    - sprite: {fileID: 21300000, guid: fb85b5e6782d6478c96b41f2daa88550, type: 3}
-      ticks: 4
-      label: "\u88C2\u5F00"
+      subs:
+      - {fileID: 21300000, guid: bef0ba7b8c27348d183ddf4ad0b7865b, type: 3}
+      - {fileID: 21300000, guid: 7b4a45e9e9d82496c8f953d7d2d9393a, type: 3}
+      - {fileID: 21300000, guid: aa4a0e7fa01624eef84e8aa3b28b6516, type: 3}
+      - {fileID: 21300000, guid: 5fb9fc3011a774222b0af0ef59b84f7d, type: 3}
+      - {fileID: 21300000, guid: 763972b04855a4281bfd09452687c8ef, type: 3}
+      - {fileID: 21300000, guid: 2e89d98bd49d248faa4691610ee6b077, type: 3}
+      - {fileID: 21300000, guid: 593c9c6d001ae43d59e405c00d2a8145, type: 3}
+      - {fileID: 21300000, guid: e3727ca3b54f3445aa498d850d0f9150, type: 3}
+      - {fileID: 21300000, guid: d6c6efec1d4d54572a8f42d4b8f4f30a, type: 3}
+      - {fileID: 21300000, guid: f9cf18128ecce42a580777593cd01861, type: 3}
+      - {fileID: 21300000, guid: 651406780bcda4acba7bae4c38ffc6f8, type: 3}
+      - {fileID: 21300000, guid: 8d6602d94addf4212a7b105935417609, type: 3}
+      - {fileID: 21300000, guid: 1bac890aa7c71451c90e86cd9fe9de80, type: 3}
+      - {fileID: 21300000, guid: 421970ab624354b8abe16a69b17859b0, type: 3}
+      - {fileID: 21300000, guid: a97b95fb13d4e4203bf368367e910550, type: 3}
+      - {fileID: 21300000, guid: 3b6297f22fa144742a914de76dd48fcc, type: 3}
+      - {fileID: 21300000, guid: 0f215c4d9fd144a04963ac5f9f0a93d3, type: 3}
+      - {fileID: 21300000, guid: 16e70c4bdbab040a5952253031f0afa4, type: 3}
+      - {fileID: 21300000, guid: 8813c026eb9d04196a7bfb87d0685afd, type: 3}
+      - {fileID: 21300000, guid: 40f09db914d2041f0807a5bdcbff9ecc, type: 3}
+      - {fileID: 21300000, guid: 0241b70d9734d43a3bd6c08531267e56, type: 3}
+      - {fileID: 21300000, guid: 10ce471ee7ea2416481ba09117edaed1, type: 3}
+      - {fileID: 21300000, guid: f0b790b0154224c819e760b4e36cd7c2, type: 3}
+      - {fileID: 21300000, guid: 68b3229fd05624fd5a43a5d782c16123, type: 3}
+      ticks: 48
+      label: 
   - name: Shade_Hit
     frames:
     - sprite: {fileID: 21300000, guid: 5ebc2f0f80b404890952aa24794159ac, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 5ebc2f0f80b404890952aa24794159ac, type: 3}
+      - {fileID: 21300000, guid: b58484c57c83f484e9d4c19fbb9308fd, type: 3}
+      - {fileID: 21300000, guid: 4a121ff12a3484fb0a9112476812dd24, type: 3}
+      - {fileID: 21300000, guid: 9fca882ddf55941de9f362902783ab17, type: 3}
+      - {fileID: 21300000, guid: 5a8e0accfe89b4384b5bf42399f24639, type: 3}
+      - {fileID: 21300000, guid: d92b644e26d6446168f57af74eb6aa9e, type: 3}
+      - {fileID: 21300000, guid: b2fe83830831843c3a8a76008c8d6816, type: 3}
+      - {fileID: 21300000, guid: 33d276674c5fe4bc38ea45d58b0f43ef, type: 3}
       ticks: 8
-      label: "\u53D7\u51FB"
+      label: 
     - sprite: {fileID: 21300000, guid: 23bcd74d2fe254132a0edb77f8662456, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 23bcd74d2fe254132a0edb77f8662456, type: 3}
+      - {fileID: 21300000, guid: 5d452e277c2c043568d52bde282800f5, type: 3}
+      - {fileID: 21300000, guid: 36d7c996850554a85872c87925eceab8, type: 3}
+      - {fileID: 21300000, guid: 902e9839ca7594d169f7399f63d90966, type: 3}
+      - {fileID: 21300000, guid: 9b375e63c52b7417eaebb0830564d5d9, type: 3}
+      - {fileID: 21300000, guid: 42b79358c8f1d4798a5ec92a0e9e5a5d, type: 3}
       ticks: 6
-      label: "\u5B9A\u4F4F"
+      label: 
   - name: Shade_Lunge
     frames:
     - sprite: {fileID: 21300000, guid: 8f2437e6781e3447c80dd8b306e25880, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 8f2437e6781e3447c80dd8b306e25880, type: 3}
+      - {fileID: 21300000, guid: a3465105393374e80be7ccdfa773456c, type: 3}
+      - {fileID: 21300000, guid: e2b14c45a9c064c7695c5e47f3948b4a, type: 3}
+      - {fileID: 21300000, guid: ce34debba68744dc1adbe3a756780901, type: 3}
+      - {fileID: 21300000, guid: 07ca750bde90943e49152c0a230d6a1f, type: 3}
       ticks: 5
-      label: "\u6251\u51FA"
+      label: 
     - sprite: {fileID: 21300000, guid: cd5e19fa0d6fd42668fb587082132778, type: 3}
+      subs:
+      - {fileID: 21300000, guid: cd5e19fa0d6fd42668fb587082132778, type: 3}
+      - {fileID: 21300000, guid: 48e9a26d8ff1c4cdd9d55e5cfb968df9, type: 3}
+      - {fileID: 21300000, guid: c6fa54b55e9f047fb9d38df3e67b17ee, type: 3}
+      - {fileID: 21300000, guid: cbf236e0efdc74589bebb5a552fe9d1a, type: 3}
+      - {fileID: 21300000, guid: cc5ec56d61abc481eb83fccf2f87680d, type: 3}
       ticks: 5
-      label: "\u6293\u4E0B"
+      label: 
   - name: Shade_Miss
     frames:
     - sprite: {fileID: 21300000, guid: 45c4b5b66e9eb440f99b38ad49788a1f, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 45c4b5b66e9eb440f99b38ad49788a1f, type: 3}
+      - {fileID: 21300000, guid: 60d3e1df27b764abeafaf965bdb441e7, type: 3}
+      - {fileID: 21300000, guid: 9f26c126a449241678369b351191f001, type: 3}
+      - {fileID: 21300000, guid: 99adc6ad903364d8393d498d1d0fd7a5, type: 3}
+      - {fileID: 21300000, guid: 6c03a56a7df874e27beeae6cee0509f3, type: 3}
+      - {fileID: 21300000, guid: 18e351b9c068f4c839c710bc0cb6f25d, type: 3}
+      - {fileID: 21300000, guid: 56986e809952f4be2a8afe9ee05aab64, type: 3}
+      - {fileID: 21300000, guid: 4769697fdf6844929a5d3d311ece4b33, type: 3}
+      - {fileID: 21300000, guid: c80593f38f1544f889c54020869baf87, type: 3}
+      - {fileID: 21300000, guid: 5336a96f75a9f4ae0837757df7311834, type: 3}
       ticks: 20
-      label: "\u6251\u7A7A"
+      label: 
     - sprite: {fileID: 21300000, guid: a74c100b48ba741ed8259a99435d4f85, type: 3}
+      subs:
+      - {fileID: 21300000, guid: a74c100b48ba741ed8259a99435d4f85, type: 3}
+      - {fileID: 21300000, guid: db6b9400b743e4d52ae468aad71dff24, type: 3}
+      - {fileID: 21300000, guid: 455b65a7ccac648cd9b3807b6c859d96, type: 3}
+      - {fileID: 21300000, guid: a03a72736d6e7479d88107856c864d27, type: 3}
+      - {fileID: 21300000, guid: a613fc27590f846ce82336a1056ad51d, type: 3}
+      - {fileID: 21300000, guid: b7bf5cab92c44472891a15eab8840c92, type: 3}
+      - {fileID: 21300000, guid: dca9cacdc8058418b90d9a0ab6389d7d, type: 3}
+      - {fileID: 21300000, guid: 431aa092d83b44e4d803186dc7f62929, type: 3}
       ticks: 16
-      label: "\u76F4\u8D77\u8EAB"
+      label: 
   - name: Shade_Tell
     frames:
     - sprite: {fileID: 21300000, guid: 3b3f389454fb5418f81395f52fdf91fd, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 3b3f389454fb5418f81395f52fdf91fd, type: 3}
+      - {fileID: 21300000, guid: 5c164e911334d440090271f2a2a1221f, type: 3}
+      - {fileID: 21300000, guid: 4b037231528e44f32acd0e000eccc987, type: 3}
+      - {fileID: 21300000, guid: 767b0cdde6ae5472c916ab8e00f766a7, type: 3}
       ticks: 8
-      label: "\u505C\u4F4F"
+      label: 
     - sprite: {fileID: 21300000, guid: b1f417bd661a84b1ba57cc15430ad4ff, type: 3}
+      subs:
+      - {fileID: 21300000, guid: b1f417bd661a84b1ba57cc15430ad4ff, type: 3}
+      - {fileID: 21300000, guid: 4d1aa6aef772d4209831f0c3345a8b6d, type: 3}
+      - {fileID: 21300000, guid: f9adfbe7da01540adb41e051d623cc64, type: 3}
+      - {fileID: 21300000, guid: 6ea40a7add689406a9d9c56850cae57a, type: 3}
+      - {fileID: 21300000, guid: edd29971ce969479b879094b8af959e4, type: 3}
       ticks: 10
-      label: "\u89C6\u7EBF\u53D8\u9EC4"
+      label: 
     - sprite: {fileID: 21300000, guid: a3b8190725135488baf4f9821fc447e4, type: 3}
+      subs:
+      - {fileID: 21300000, guid: a3b8190725135488baf4f9821fc447e4, type: 3}
+      - {fileID: 21300000, guid: dd07c832a9a4c496995607a2c4c10c89, type: 3}
+      - {fileID: 21300000, guid: a9a1c5fb0d8324e61a7ae3779e5cbf6d, type: 3}
+      - {fileID: 21300000, guid: 4ff97f95b02934a32bf13f4983119aab, type: 3}
+      - {fileID: 21300000, guid: 34360f41113864b8a92ce836a83aa801, type: 3}
+      - {fileID: 21300000, guid: 45c4931a41ee6480b89bcfbb2e55444e, type: 3}
       ticks: 12
-      label: "\u5F20\u722A"
+      label: 
   - name: Shade_Walk
     frames:
     - sprite: {fileID: 21300000, guid: def6454475cf047e08ee23f5ccc2e73a, type: 3}
+      subs:
+      - {fileID: 21300000, guid: def6454475cf047e08ee23f5ccc2e73a, type: 3}
+      - {fileID: 21300000, guid: 5296e5299aafe4b5e9bc1c993d395349, type: 3}
+      - {fileID: 21300000, guid: 98eadbe86df9b456793ae3250be10cfb, type: 3}
+      - {fileID: 21300000, guid: fa1ad7e999d624807b160c110b20f69f, type: 3}
+      - {fileID: 21300000, guid: 78336806082bb4c60bebe61dad4a26db, type: 3}
+      - {fileID: 21300000, guid: 481aa9870996d440db0214b42fb66cd0, type: 3}
+      - {fileID: 21300000, guid: 1b7885e7276754c44b3a012cd4fa7a12, type: 3}
+      - {fileID: 21300000, guid: c872b6bf593174a25a5a1272abc1bfc0, type: 3}
+      - {fileID: 21300000, guid: 3198401f61b874f0baf1838e562dcde5, type: 3}
       ticks: 9
-      label: "\u8D70 \xB7 \u5DE6\u6446"
+      label: 
     - sprite: {fileID: 21300000, guid: b4a30c78edcb845a5a5c6a63faf126d4, type: 3}
+      subs:
+      - {fileID: 21300000, guid: b4a30c78edcb845a5a5c6a63faf126d4, type: 3}
+      - {fileID: 21300000, guid: 50c1572f2c5784c1a89d93bfac0a096c, type: 3}
+      - {fileID: 21300000, guid: 485e0646679cf44b5b4cbb2499cbb69d, type: 3}
+      - {fileID: 21300000, guid: ba01734d388304456b5cedc10e22bf40, type: 3}
+      - {fileID: 21300000, guid: 455886d8bec6c40a6a86579eb41f0d77, type: 3}
+      - {fileID: 21300000, guid: 3d041206a4d1d4b9cab5742ced11fee7, type: 3}
+      - {fileID: 21300000, guid: a390568b46e20468d869cd9586c540cb, type: 3}
+      - {fileID: 21300000, guid: 03ca1c8ce4a5f4bc19efbf959e289c10, type: 3}
+      - {fileID: 21300000, guid: e492e408f9ad341f5902d682b96be581, type: 3}
       ticks: 9
-      label: "\u8D70 \xB7 \u6C89\u4E0B"
+      label: 
     - sprite: {fileID: 21300000, guid: e94ea6713dd5140b8b421cc57f037fa0, type: 3}
+      subs:
+      - {fileID: 21300000, guid: e94ea6713dd5140b8b421cc57f037fa0, type: 3}
+      - {fileID: 21300000, guid: b76e075d20e4843b3958d222aa1295a0, type: 3}
+      - {fileID: 21300000, guid: 98bdda797e8e14733a9bdbefecbe7976, type: 3}
+      - {fileID: 21300000, guid: 1ac0ebab2381941b486684a6b86b74fa, type: 3}
+      - {fileID: 21300000, guid: 9f1ea8d654ebd42289ffadcab74c83d9, type: 3}
+      - {fileID: 21300000, guid: ef9a43c761e84466993a790d256296ed, type: 3}
+      - {fileID: 21300000, guid: a3104a8785b6d4292b6c5369755db504, type: 3}
+      - {fileID: 21300000, guid: 26f612e1deada484f900117859330d64, type: 3}
+      - {fileID: 21300000, guid: 952635e1d12b14f549bc099fcc99e928, type: 3}
       ticks: 9
-      label: "\u8D70 \xB7 \u53F3\u6446"
+      label: 
     - sprite: {fileID: 21300000, guid: 6f9ccab6cdea34f3d925a81a189db7ab, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 6f9ccab6cdea34f3d925a81a189db7ab, type: 3}
+      - {fileID: 21300000, guid: 9176d7acbe96245898fc20452c16eb7f, type: 3}
+      - {fileID: 21300000, guid: 2997a7e874d1c4847a5d1787bfe1ac2a, type: 3}
+      - {fileID: 21300000, guid: 4f598674604004be39f9a2c21f38611d, type: 3}
+      - {fileID: 21300000, guid: 41c1559501ea8445dab8a20ccd921485, type: 3}
+      - {fileID: 21300000, guid: 40057e7372f404a71938442c1b22bac2, type: 3}
+      - {fileID: 21300000, guid: fb7d1d0b8701344b1a4da6bbecc949bf, type: 3}
+      - {fileID: 21300000, guid: 797cbbd4f005c43a1b6f2993f382b116, type: 3}
+      - {fileID: 21300000, guid: cccb5c25a77684c8e9b5857013d53942, type: 3}
       ticks: 9
-      label: "\u8D70 \xB7 \u62AC\u8D77"
+      label: 
   - name: Shard_Break
     frames:
     - sprite: {fileID: 21300000, guid: 61431eb96e6fe4e44b4a7973b37718b3, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 61431eb96e6fe4e44b4a7973b37718b3, type: 3}
       ticks: 4
       label: "\u88C2\u5F00"
     - sprite: {fileID: 21300000, guid: c931599a54aee4dc1bed5e6b3036cdc4, type: 3}
+      subs:
+      - {fileID: 21300000, guid: c931599a54aee4dc1bed5e6b3036cdc4, type: 3}
       ticks: 4
       label: "\u88C2\u5F00"
   - name: Shard_Fire
     frames:
     - sprite: {fileID: 21300000, guid: 8a35fc71edd154a58bfc6d2bd61925a8, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 8a35fc71edd154a58bfc6d2bd61925a8, type: 3}
       ticks: 4
       label: "\u5C04\u51FA"
     - sprite: {fileID: 21300000, guid: 93b25c785fcb444bd9d693db39361acb, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 93b25c785fcb444bd9d693db39361acb, type: 3}
       ticks: 14
       label: "\u56DE\u4F4D"
   - name: Shard_Float
     frames:
     - sprite: {fileID: 21300000, guid: c2779870da4b641d6a11609f1dec9bdd, type: 3}
+      subs:
+      - {fileID: 21300000, guid: c2779870da4b641d6a11609f1dec9bdd, type: 3}
       ticks: 24
       label: "\u60AC\u6D6E \xB7 \u4E00"
     - sprite: {fileID: 21300000, guid: add0d831006e547ad8a81b4a4ab0ab2e, type: 3}
+      subs:
+      - {fileID: 21300000, guid: add0d831006e547ad8a81b4a4ab0ab2e, type: 3}
       ticks: 24
       label: "\u60AC\u6D6E \xB7 \u9AD8"
     - sprite: {fileID: 21300000, guid: eed1d1b32bd0745518af4511efb2d750, type: 3}
+      subs:
+      - {fileID: 21300000, guid: eed1d1b32bd0745518af4511efb2d750, type: 3}
       ticks: 24
       label: "\u60AC\u6D6E \xB7 \u4E8C"
     - sprite: {fileID: 21300000, guid: a9da1c102a0f14e979f1f355e541c296, type: 3}
+      subs:
+      - {fileID: 21300000, guid: a9da1c102a0f14e979f1f355e541c296, type: 3}
       ticks: 24
       label: "\u60AC\u6D6E \xB7 \u4F4E"
   - name: Shard_Hit
     frames:
     - sprite: {fileID: 21300000, guid: d9349b536511f4a27a80386ad5cd2386, type: 3}
+      subs:
+      - {fileID: 21300000, guid: d9349b536511f4a27a80386ad5cd2386, type: 3}
       ticks: 4
       label: "\u53D7\u51FB"
   - name: Shard_Tell
     frames:
     - sprite: {fileID: 21300000, guid: 3dfeb0e4c008b452abf516e4685ecc06, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 3dfeb0e4c008b452abf516e4685ecc06, type: 3}
       ticks: 14
       label: "\u6536\u62E2"
     - sprite: {fileID: 21300000, guid: 63cf4abc2272149a19096f8413d896a8, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 63cf4abc2272149a19096f8413d896a8, type: 3}
       ticks: 12
       label: "\u6536\u7D27"
     - sprite: {fileID: 21300000, guid: b97309a6dc6f14ca0b388dd3854dc938, type: 3}
+      subs:
+      - {fileID: 21300000, guid: b97309a6dc6f14ca0b388dd3854dc938, type: 3}
       ticks: 10
       label: "\u4EAE\u8D77"
   sprites: []

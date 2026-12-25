@@ -15,7 +15,7 @@ namespace ArtGame.StarryNight.EditorTools
     public static class StarryNightBuilder
     {
         const string Root = "Assets/Levels/01_StarryNight", ScenePath = Root + "/Scenes/StarryNight.unity", Prefabs = Root + "/Prefabs/";
-        static ClipLibrary lib, levelLib; static Material painted, sky, far, near, mid, grass, skyMoon, skyHigh, skyBoss, vortexMat, panoMat, bossFar; static GameObject shade, curl, shard;
+        static ClipLibrary lib, levelLib; static Material painted, sky, skyVillage, townLit, far, near, skyMoon, skyHigh, skyBoss, vortexMat, panoMat, bossFar; static GameObject shade, curl, shard;
 
         [MenuItem("ArtGame/01 星月夜/重建素材库")] public static void BuildLibraryMenu() { BuildLibrary(); }
 
@@ -44,17 +44,15 @@ namespace ArtGame.StarryNight.EditorTools
         static Sprite Spr(string n) => ArtKit.Load<Sprite>(Root, n);
         static Texture2D Tex(string n) => ArtKit.Load<Texture2D>(Root, n);
         static Material Mat(string n, Action<Material> f) => ArtKit.Mat(Root, n, "ArtGame/Painted", f);
-        static Material Flow(string n, string tex, float x = .010f, float y = .020f) => Mat(n, m => { m.SetFloat("_Flow", 1); m.EnableKeyword("_FLOW"); m.SetTexture("_FlowTex", Tex(tex)); m.SetVector("_FlowAmount", new Vector4(x, y)); });
+        static Material Flow(string n, string tex, float x = .014f, float y = .028f) => Mat(n, m => { m.SetFloat("_Flow", 1); m.EnableKeyword("_FLOW"); m.SetTexture("_FlowTex", Tex(tex)); m.SetVector("_FlowAmount", new Vector4(x, y)); m.SetFloat("_FlowPeriod", 2); });
 
         static void BuildLibrary()
         {
             lib = ArtKit.Library(ArtKit.Common, "CommonClips"); levelLib = ArtKit.Library(Root, "StarryNightClips"); painted = lib.painted;
-            sky = Flow("PaintedSky", "SkyFlow"); skyMoon = Flow("PaintedSkyMoon", "SkyMoonFlow"); skyHigh = Flow("PaintedSkyHigh", "SkyHighFlow"); skyBoss = Flow("PaintedSkyBoss", "SkyBossFlow"); vortexMat = Flow("PaintedVortex", "VortexFlow", .016f, .016f); panoMat = Flow("PaintedPano", "PanoFlow", 0, 0);
+            sky = Flow("PaintedSky", "SkyFlow"); skyVillage = Flow("PaintedSkyVillage", "SkyVillageFlow", .0108f, .028f); townLit = Mat("PaintedTownLit", m => m.SetFloat("_Late", 1)); skyMoon = Flow("PaintedSkyMoon", "SkyMoonFlow"); skyHigh = Flow("PaintedSkyHigh", "SkyHighFlow"); skyBoss = Flow("PaintedSkyBoss", "SkyBossFlow"); vortexMat = Flow("PaintedVortex", "VortexFlow", .016f, .016f); panoMat = Flow("PaintedPano", "PanoFlow", 0, 0);
             far = Mat("PaintedFar", m => m.SetFloat("_Fog", .30f));
             near = Mat("PaintedNear", m => m.SetFloat("_Fog", .20f));
             bossFar = Mat("PaintedBossFar", m => { m.SetFloat("_Fog", .30f); m.SetColor("_FogColor", new Color(.12f, .22f, .45f)); });
-            mid = Mat("PaintedVillage", m => { m.SetFloat("_Fog", .26f); m.SetColor("_FogColor", new Color(.11f, .20f, .42f)); });
-            grass = Mat("PaintedGrass", m => { m.SetFloat("_Fog", .35f); m.SetColor("_FogColor", new Color(.05f, .08f, .17f)); });
             AssetDatabase.SaveAssets();
         }
 
@@ -63,7 +61,7 @@ namespace ArtGame.StarryNight.EditorTools
         static void BuildFoes()
         {
             var g = new GameObject("WindowShade"); var w = g.AddComponent<WindowShade>(); w.body = Child(g.transform, "Body", First("Shade_Walk"), Vector2.zero, 2, lib.actor);
-            w.eyeGlow = Child(g.transform, "EyeGlow", Spr("Glow"), new Vector2(0, 1.75f), 3, lib.glow); w.eyeGlow.transform.localScale = Vector3.one * 1.1f; w.eyeGlow.enabled = false; shade = SavePrefab(g);
+            shade = SavePrefab(g);
             g = new GameObject("Curl"); var c = g.AddComponent<Curl>(); c.body = Child(g.transform, "Body", First("Curl_Walk"), Vector2.zero, 2, lib.actor); curl = SavePrefab(g);
             g = new GameObject("ShardStar"); var s = g.AddComponent<ShardStar>(); s.body = Child(g.transform, "Body", First("Shard_Float"), Vector2.zero, 3, lib.actor); s.aims = Enumerable.Range(0, 3).Select(i => Child(g.transform, "瞄准线" + i, Spr("Aim"), Vector2.zero, 1, lib.actor)).ToArray(); shard = SavePrefab(g);
         }
@@ -90,20 +88,25 @@ namespace ArtGame.StarryNight.EditorTools
             var r = Child(parent, n, Spr(n), new Vector2(mid, y), order, m); var p = r.gameObject.AddComponent<Parallax>();
             p.factor = Mathf.Clamp((r.sprite.bounds.size.x - 24f) / travel, .03f, .8f); p.factorY = cover ? .06f : fy; p.home = new Vector2(mid, y); p.refCam = new Vector2(mid, refY); p.cover = cover; return p;
         }
+        /// <summary>视差比例直接给定的一层；图宽在导出时已按比例算够，走到两端也不露底。</summary>
+        static SpriteRenderer Far(Transform parent, string n, Material m, int order, float x, float y, float factor, float refY, float fy = .82f, bool cover = false)
+        {
+            var r = Child(parent, n, Spr(n), new Vector2(x, y), order, m); var p = r.gameObject.AddComponent<Parallax>(); p.factor = factor; p.factorY = cover ? .06f : fy; p.home = new Vector2(x, y); p.refCam = new Vector2(x, refY); p.cover = cover; return r;
+        }
         static Transform Back(int index, string n) { var g = new GameObject("背景" + index + " " + n); g.AddComponent<Backdrop>().index = index; return g.transform; }
         static SpriteRenderer Prop(Transform parent, string n, float x, float y = 0, int order = -15) => Child(parent, n, Spr(n), new Vector2(x, y), order, painted);
         static Hint Hint(Transform parent, string n, float x, float y, float range, float scale = .82f) { var r = Child(parent, "Hint_" + n, Spr("Hint_" + n), new Vector2(x, y), 50, lib.actor, scale); r.color = new Color(1, 1, 1, 0); var h = r.gameObject.AddComponent<Hint>(); h.r = r; h.range = range; h.rangeY = 6; return h; }
         static Solid Cloud(Transform parent, string k, float x, float y) { float w = k == "S" ? 3.2f : k == "M" ? 4.8f : 7.4f; var s = Box(parent, "云" + k, x - w / 2, x + w / 2, y - .3f, y, true); Child(s.transform, "图", Spr("Cloud_" + k), new Vector2(0, .15f), -12, painted); return s; }
         static void StoneWall(Transform parent, float x, float y) { Prop(parent, "Prop_Wall", x, y); Box(parent, "石墙碰撞", x - .6f, x + .6f, y - .4f, y + 1.2f); }
         static AirCurrent Wind(Transform parent, string n, Rect r, Vector2 v, int strokes = 14) { var a = New<AirCurrent>(parent, n, r.center); a.size = r.size; a.velocity = v; a.strokes = strokes; return a; }
-        static MainStar Star(Transform parent, int i, Vector2 p, Rect clip, float nearR, float farR, float scale = 1.35f)
+        static MainStar Star(Transform parent, int i, Vector2 p, Rect clip, float farR, float scale = 1.35f)
         {
-            var s = New<MainStar>(parent, "主线星" + i, p); s.index = i; s.clip = clip; s.nearRadius = nearR; s.farRadius = farR;
-            s.glow = Child(s.transform, "光晕", Spr("Glow"), Vector2.zero, -57, lib.glow, 4.2f); s.dim = Child(s.transform, "熄灭", Spr("Star_Dim"), Vector2.zero, -56, lib.actor, scale); s.lit = Child(s.transform, "点亮", Spr("Star_Lit"), Vector2.zero, -55, lib.actor, scale); return s;
+            var s = New<MainStar>(parent, "主线星" + i, p); s.index = i; s.clip = clip; s.farRadius = farR;
+            s.dim = Child(s.transform, "熄灭", Spr("Star_Dim"), Vector2.zero, -56, lib.actor, scale); s.lit = Child(s.transform, "点亮", Spr("Star_Lit"), Vector2.zero, -55, lib.actor, scale); return s;
         }
         static void Hidden(Transform parent, int i, float x, float y, Rect clip, int order = 5)
         {
-            var h = New<HiddenStar>(parent, "隐藏星" + i, new Vector2(x, y)); h.clipped = true; h.clip = clip; h.glow = Child(h.transform, "光晕", Spr("Glow"), Vector2.zero, order - 1, lib.glow, 1.6f); h.lit = Child(h.transform, "星", Spr("Star_Lit"), Vector2.zero, order, lib.actor, .62f);
+            var h = New<HiddenStar>(parent, "隐藏星" + i, new Vector2(x, y)); h.clipped = true; h.clip = clip; h.lit = Child(h.transform, "星", Spr("Star_Lit"), Vector2.zero, order, lib.actor, .62f);
         }
         static void Check(Transform parent, int order, Vector2 spawn, Rect area) { var c = New<Checkpoint>(parent, "检查点" + order, spawn); c.order = order; c.area = area; }
         static void Zone(Transform parent, string n, Rect area, float size, float x0, float x1, float y0, int back, bool follow, int pri = 0, float y1 = 1000) { var z = New<CameraZone>(parent, "镜头 " + n, area.center); z.area = area; z.size = size; z.minX = x0; z.maxX = x1; z.minY = y0; z.maxY = y1; z.backdrop = back; z.followGround = follow; z.priority = pri; }
@@ -144,6 +147,7 @@ namespace ArtGame.StarryNight.EditorTools
             var sfx = root.AddComponent<Sfx>(); sfx.clips = Clips(ArtKit.Common + "/Audio", "Sfx_"); dir.music = root.AddComponent<MusicLayers>(); dir.music.layers = Clips(Root + "/Audio", "Music_");
 
             Backdrops(); var pl = new GameObject("主角").AddComponent<Player>(); pl.transform.position = Vector3.zero; pl.startBare = true; pl.body = Child(pl.transform, "Body", lib.clips.First(c => c.name == "Hero_Idle").frames[0].sprite, Vector2.zero, 10, lib.actor); game.player = pl;
+            pl.halo = Child(pl.body.transform, "身后的亮光", Spr("Glow"), new Vector2(0, .8f), 8, lib.glow, 1.9f); pl.halo.color = new Color(.90f, 1, 1.1f, 0);
             Interface(game, dir, out var hud);
             var village = Village(); var hill = Hills(); Moon(dir); var air = Sky(dir); Boss(dir, hud); Finale(dir);
             dir.arenas = new[] { village, hill, air };
@@ -157,8 +161,11 @@ namespace ArtGame.StarryNight.EditorTools
 
         static void Backdrops()
         {
-            var b = Back(0, "村庄"); Layer(b, "Sky", sky, -100, 4.6f, 36, 72, 3.6f, cover: true); Layer(b, "Ridge_Far", far, -90, -.9f, 36, 72, 3.6f); Layer(b, "Ridge_Near", near, -80, -.9f, 36, 72, 3.6f);
-            var v = Layer(b, "Village", mid, -70, .45f, 36, 72, 3.6f); Lit(Child(v.transform, "Village_Lit", Spr("Village_Lit"), Vector2.zero, -69, painted), .85f);
+            var b = Back(0, "村庄"); var k = Far(b, "SkyVillage", skyVillage, -100, 36, 4.6f, .12f, 3.6f, cover: true);
+            // 天上的星：位置和 export_village.py 的 STARS 一致，天空的笔触绕着它们走
+            foreach (var q in new[] { (5.2f, 5f, 2, .52f), (11.6f, 4f, 1, .52f), (17.8f, 5.5f, 0, .42f), (24f, 6.1f, 3, .55f), (30.6f, 5.2f, 1, .5f) }) Child(k.transform, "星", Spr("SkyStar_" + q.Item3), new Vector2(q.Item1 - 18.2f, 7 - q.Item2), -99, painted, q.Item4 * 1.757f).transform.localRotation = Quaternion.Euler(0, 0, q.Item1 * 70);
+            Far(b, "VillageFar", painted, -90, 36, 2.2f, .17f, 3.6f); Far(b, "VillageMid", painted, -80, 36, .97f, .27f, 3.6f);
+            k = Far(b, "VillageTown", painted, -70, 36, .82f, .42f, 3.6f); Child(k.transform, "VillageTown_Lit", Spr("VillageTown_Lit"), Vector2.zero, -69, townLit);
             b = Back(1, "山丘"); Layer(b, "Sky", sky, -200, 7f, 132, 96, 8f, cover: true); Layer(b, "Ridge_HillFar", far, -190, -.8f, 132, 96, 3.6f, .42f); Layer(b, "Ridge_HillNear", near, -180, -1.4f, 132, 96, 3.6f, .55f);
             b = Back(2, "月亮"); Layer(b, "SkyMoon", skyMoon, -300, 47, 166, 40, 47, cover: true);
             b = Back(3, "高空"); Layer(b, "SkyHigh", skyHigh, -400, 58, 66, 180, 58, cover: true);
@@ -169,40 +176,41 @@ namespace ArtGame.StarryNight.EditorTools
         static Arena Village()
         {
             var ground = Group("①② 村庄");
-            Child(ground, "Ground_0", Spr("Ground_0"), new Vector2(-10, 0), -20, painted); Child(ground, "Ground_1", Spr("Ground_1"), new Vector2(36, 0), -20, painted);
+            Child(ground, "Ground_0", Spr("Ground_0"), new Vector2(-10, 0), -20, painted); Child(ground, "Ground_L", Spr("Ground_L"), new Vector2(-10, 0), -20, painted); Child(ground, "Ground_1", Spr("Ground_1"), new Vector2(36, 0), -20, painted);
             Box(ground, "地面", -12, 84, -3, 0); Box(ground, "左边界", -7, -6, 0, 14);
-            Cottage(ground, "A", 25f, 8f, 4.0f, new[] { -2.4f, 2.3f }); Cottage(ground, "B", 37f, 9f, 4.7f, new[] { -3.0f, -.6f, 3.1f }); Cottage(ground, "C", 50.8f, 6.5f, 5.6f, new[] { -1.7f, 1.8f });
+            Cottage(ground, "A", 25f, 8f, 4.0f); Cottage(ground, "B", 37f, 9f, 4.7f); Cottage(ground, "C", 50.8f, 6.5f, 5.6f);
             Child(ground, "烟囱", Spr("Prop_Chimney"), new Vector2(26.8f, 4.0f), -41, painted); Box(ground, "烟囱碰撞", 26.28f, 27.32f, 4.0f, 5.1f);
             StoneWall(ground, 6.5f, 0);
             Prop(ground, "Prop_Crates", 19.4f); Box(ground, "木箱下层", 18.45f, 20.35f, 0, .85f); Box(ground, "木箱上层", 18.9f, 19.75f, .85f, 1.62f);
             Prop(ground, "Prop_Crates", 45.2f); Box(ground, "木箱下层2", 44.25f, 46.15f, 0, .85f); Box(ground, "木箱上层2", 44.7f, 45.55f, .85f, 1.62f);
-            foreach (var x in new[] { -3.2f, 10.8f, 31f, 42.8f, 57.4f, 72.6f, 77.4f }) Prop(ground, "Prop_Bush", x, 0, -42);
+            // 不能踩的点缀：都压在房子后面
+            foreach (var x in new[] { -4.4f, 14.8f, 31f, 57f, 75.6f }) Prop(ground, "Prop_Bush", x, 0, -42);
+            foreach (var x in new[] { -1.6f, 20.4f, 32.2f, 46.4f, 58.6f, 74.2f, 80.6f }) Prop(ground, "Prop_Cypress", x, 0, -48).flipX = x > 30;
+            foreach (var x in new[] { 11.6f, 43.8f, 78.4f }) Prop(ground, "Prop_Olive", x, 0, -47); Prop(ground, "Prop_Well", 70.9f, 0, -43);
             var fence = Prop(ground, "Prop_Fence", 55.2f, 0, -14); var fb = fence.gameObject.AddComponent<Breakable>(); fb.solid = Box(fence.transform, "栅栏碰撞", 54.65f, 55.75f, 0, 2.2f);
 
-            var br = New<BrushPickup>(ground, "大画笔", new Vector2(9.2f, 0)); br.glow = Child(br.transform, "光晕", Spr("Glow"), new Vector2(0, 1.2f), 5, lib.glow, 1.7f); br.body = Child(br.transform, "画笔", Spr("Prop_Brush"), new Vector2(0, -.08f), 6, lib.actor); br.body.transform.localRotation = Quaternion.Euler(0, 0, -7); Hint(br.transform, "Brush", 0, 3.1f, 4.2f);
+            var br = New<BrushPickup>(ground, "大画笔", new Vector2(9.2f, 0)); br.body = Child(br.transform, "画笔", Spr("Prop_Brush"), new Vector2(0, -.08f), 6, lib.actor); br.body.transform.localRotation = Quaternion.Euler(0, 0, -7); Hint(br.transform, "Brush", 0, 3.1f, 4.2f);
 
-            var ch = Child(ground, "Church", Spr("Church"), new Vector2(65.2f, 0), -60, painted); Lit(Child(ch.transform, "Church_Lit", Spr("Church_Lit"), Vector2.zero, -59, painted));
-            foreach (var q in new[] { (-.10f, .5f), (-.10f, .28f), (.135f, .2f), (.335f, .2f) }) Lit(Child(ch.transform, "窗光", Spr("Glow"), new Vector2(q.Item1 * 6.4f, q.Item2 * 6.4f - .2f), -58, lib.glow, .9f), .30f).r.color = new Color(1, .78f, .3f, 0);
+            var ch = Child(ground, "Church", Spr("Church"), new Vector2(64.56f, 0), -60, painted); Lit(Child(ch.transform, "Church_Lit", Spr("Church_Lit"), Vector2.zero, -59, painted));
             Hidden(ground, 1, 60.2f, 8.5f, VillageRect);
 
             var fg = Group("前景草叶"); fg.SetParent(ground); var rnd = new System.Random(4); int gi = 0;
-            for (float x = -14; x < 92; x += 5.2f + (float)rnd.NextDouble() * 5f)
+            for (float x = -30; x < 120; x += 6f + (float)rnd.NextDouble() * 6f)
             {
-                var r = Child(fg, "Grass", Spr("Grass_" + gi++ % 3), new Vector2(x, -1.95f), 30, grass, 1.1f); r.flipX = rnd.Next(2) == 0; var p = r.gameObject.AddComponent<Parallax>(); p.factor = 1.22f; p.factorY = 1.1f; p.home = new Vector2(x, -1.95f); p.refCam = new Vector2(36, 3.6f);
+                var r = Child(fg, "Grass", Spr("Grass_" + gi++ % 3), new Vector2(x, -2.72f), 30, painted); r.flipX = rnd.Next(3) == 0; var p = r.gameObject.AddComponent<Parallax>(); p.factor = 1.4f; p.factorY = 1.1f; p.home = new Vector2(x, -2.72f); p.refCam = new Vector2(36, 3.6f);
             }
             var en = Group("敌人"); en.SetParent(ground); foreach (var p in new[] { new Vector2(16.4f, 0), new Vector2(34.5f, 0), new Vector2(38.5f, 4.7f) }) Foe(en, shade, p.x, p.y).GetComponent<WindowShade>().sightRange = p.x < 20 ? 5 : 7;
 
             var ar = New<Arena>(ground, "教堂广场", Vector2.zero); ar.left = 56.6f; ar.right = 74.4f; ar.trigger = R(58.8f, 73, -1, 4); ar.fightCam = new Vector2(65.5f, 4.2f); ar.litCam = new Vector2(65.5f, 5.1f);
-            ar.waves = new[] { new Wave { foes = new[] { shade, shade } }, new Wave { foes = new[] { shade, shade, shade } } }; ar.star = Star(ground, 1, new Vector2(64.56f, 8.75f), VillageRect, 14, 100);
+            ar.waves = new[] { new Wave { foes = new[] { shade, shade } }, new Wave { foes = new[] { shade, shade, shade } } }; ar.star = Star(ground, 1, new Vector2(64.56f, 8.75f), VillageRect, 100);
             ar.walls = new[] { Box(ar.transform, "左墙", 55.6f, 56.6f, 0, 16), Box(ar.transform, "右墙", 74.4f, 75.4f, 0, 16) };
 
             var hi = Group("操作提示"); hi.SetParent(ground);
             Hint(hi, "Move", .6f, 3.1f, 3.4f); Hint(hi, "Jump", 5.4f, 3.4f, 2.6f); Hint(hi, "Attack", 13f, 3.9f, 3.3f); Hint(hi, "Drop", 37f, 7.4f, 4f).rangeY = 4; Hint(hi, "Dash", 52.6f, 3.4f, 3.6f); var k = Hint(hi, "Cast", 65.5f, 6.9f, 8.0f); k.hideCleared = true; k.goal = ar; k.rangeY = 9; return ar;
         }
-        static void Cottage(Transform parent, string k, float x, float w, float top, float[] win)
+        static void Cottage(Transform parent, string k, float x, float w, float top)
         {
             var c = Child(parent, "Cottage_" + k, Spr("Cottage_" + k), new Vector2(x, 0), -40, painted); Lit(Child(c.transform, "Lit", Spr("Cottage_" + k + "_Lit"), Vector2.zero, -39, painted));
-            foreach (var q in win) Lit(Child(c.transform, "窗光", Spr("Glow"), new Vector2(q, 1.45f), -38, lib.glow, 1.1f), .32f).r.color = new Color(1, .78f, .3f, 0);
             Box(c.transform, "屋脊", x - w / 2, x + w / 2, top - .3f, top, true);
         }
 
@@ -219,7 +227,7 @@ namespace ArtGame.StarryNight.EditorTools
             Hidden(g, 2, 121.9f, -.35f, HillRect); Cloud(g, "M", 146.4f, 10.6f); Hidden(g, 3, 145.2f, 12.2f, HillRect);
             Box(g, "右边界", 180, 181, 10, 33);
             var ar = New<Arena>(g, "山顶", Vector2.zero); ar.left = 163.9f; ar.right = 178.2f; ar.trigger = R(166, 177, 11, 14.5f); ar.fightCam = new Vector2(171, 16.1f); ar.fightSize = 5.8f; ar.litCam = new Vector2(171, 16.8f); ar.litSize = 6.4f; StoneWall(g, 164.2f, 12); StoneWall(g, 178.2f, 12);
-            ar.waves = new[] { new Wave { foes = new[] { curl, shade } }, new Wave { foes = new[] { shade, shade } } }; ar.star = Star(g, 2, new Vector2(169, 19.4f), HillRect, 16, 110);
+            ar.waves = new[] { new Wave { foes = new[] { curl, shade } }, new Wave { foes = new[] { shade, shade } } }; ar.star = Star(g, 2, new Vector2(169, 19.4f), HillRect, 110);
             ar.walls = new[] { Box(ar.transform, "左墙", 161.6f, 162.6f, 10, 32), Box(ar.transform, "右墙", 179.5f, 180.5f, 10, 32) }; ar.opens = Wind(g, "通向月亮的上升气流", R(173.4f, 177.4f, 12, 34.3f), new Vector2(0, 9), 22); return ar;
         }
 
@@ -251,11 +259,11 @@ namespace ArtGame.StarryNight.EditorTools
             // 空中战
             Cloud(g, "L", 104.8f, 55); Cloud(g, "M", 97, 57.6f); Cloud(g, "M", 96.6f, 53.8f); Cloud(g, "L", 88.9f, 55.4f);
             var ar = New<Arena>(g, "空中战", Vector2.zero); ar.trigger = R(86, 106.4f, 52, 62); ar.fightCam = new Vector2(97, 57.8f); ar.fightSize = 6.4f; ar.litCam = new Vector2(97, 58.6f); ar.litSize = 6.8f; Vector2 V(float x, float y) => new Vector2(x, y);
-            ar.waves = new[] { new Wave { foes = new[] { shard, shard }, at = new[] { V(92.5f, 58.6f), V(101.5f, 60.0f) } }, new Wave { foes = new[] { shard, shard, shard }, at = new[] { V(90, 59.2f), V(97, 61.2f), V(103.6f, 58.8f) } } }; ar.star = Star(g, 3, V(97, 63.4f), SkyRect, 20, 150);
+            ar.waves = new[] { new Wave { foes = new[] { shard, shard }, at = new[] { V(92.5f, 58.6f), V(101.5f, 60.0f) } }, new Wave { foes = new[] { shard, shard, shard }, at = new[] { V(90, 59.2f), V(97, 61.2f), V(103.6f, 58.8f) } } }; ar.star = Star(g, 3, V(97, 63.4f), SkyRect, 150);
             ar.walls = new[] { Box(ar.transform, "右墙", 109.4f, 110.4f, 44, 76), Box(ar.transform, "左墙", 83.9f, 84.9f, 44, 76) };
             // 大漩涡
             var c = V(40, 58); Child(g, "大漩涡", Spr("Vortex"), c, -58, vortexMat, 1.06f); Cloud(g, "L", 79, 56); var well = New<PaintWell>(g, "补颜料", V(79, 56.6f)); well.size = V(7, 2); well.fillTo = 2; Hint(g, "Boost", 77, 59.6f, 5);
-            dir.vortexIn = Channel(g, "进入漩涡", Spline(74.2f, 57.4f, 68, 63.5f, 59, 66.5f, 50, 64.8f, 45, 61.6f, 42.4f, 59.4f), 9, 6, 1.9f); dir.vortexCloud = Cloud(g, "M", 40, 57.2f); dir.vortexStar = Star(g, 4, V(40, 61.4f), SkyRect, 22, 170);
+            dir.vortexIn = Channel(g, "进入漩涡", Spline(74.2f, 57.4f, 68, 63.5f, 59, 66.5f, 50, 64.8f, 45, 61.6f, 42.4f, 59.4f), 9, 6, 1.9f); dir.vortexCloud = Cloud(g, "M", 40, 57.2f); dir.vortexStar = Star(g, 4, V(40, 61.4f), SkyRect, 170);
             var o = new List<Vector2>(); float R0 = 2.6f, R1 = 17, turns = 4.5f; int N = 520; for (int i = 0; i <= N; i++) { float u = i / (float)N, q = (90 - 360 * turns * u) * Mathf.Deg2Rad, r = Mathf.Lerp(R0, R1, u); o.Add(c + r * new Vector2(Mathf.Cos(q), Mathf.Sin(q))); }
             o.AddRange(Spline(37, 40.7f, 28, 40.8f, 14, 44, 0, 47.4f, -12, 45.4f, -21, 35, -26.4f, 19, -28.4f, 3)); dir.vortexOut = Channel(g, "大漩涡", o, 9, 24, 1.6f); dir.vortexOut.zoomIn = 6; dir.vortexOut.zoomOut = 10.5f; dir.vortexOut.raisePitch = true; dir.vortexOut.spacing = 1.7f;
             foreach (var u in new[] { .36f, .55f, .70f, .84f }) { var p = o[(int)(u * N)]; Foe(g, shard, p.x, p.y); }
@@ -277,7 +285,7 @@ namespace ArtGame.StarryNight.EditorTools
             b.trunk = Box(T, "树干", -55.55f, -52.45f, 0, 5, false); b.trunk.soft = true; b.walls = new[] { Box(T, "左墙", -63, -62, 0, 24), Box(T, "右墙", -38, -37, 0, 24) };
             b.parts = Enum.GetValues(typeof(BossPart.Kind)).Cast<BossPart.Kind>().Select(k => { var p = New<BossPart>(T, "部位 " + k, T.position); p.kind = k; return p; }).ToArray();
             b.updraft = Wind(T, "落叶后的上升气流", R(-49, -47.3f, 0, 8.2f), new Vector2(0, 9), 10); b.updraft.on = false; b.suck = Wind(T, "吸向树干的气流", R(-56, -36, 0, 5.4f), new Vector2(-4, 0), 18); b.suck.on = false; b.suck.size = new Vector2(12, 5.4f);
-            b.star = Star(g, 5, new Vector2(-49.5f, 11.4f), BossRect, 18, 60); b.star.dim.color = new Color(1, 1, 1, .8f);
+            b.star = Star(g, 5, new Vector2(-49.5f, 11.4f), BossRect, 60); b.star.dim.color = new Color(1, 1, 1, .8f);
             var bar = new GameObject("丝柏血条"); bar.transform.SetParent(hud.transform, false); bar.transform.localPosition = new Vector3(5.0f, -9.45f, 0); bar.transform.localScale = Vector3.one * .84f; Child(bar.transform, "底", Spr("Hud_Boss_Off"), Vector2.zero, 100, lib.actor); b.barFill = Child(bar.transform, "血量", Spr("Hud_Boss_On"), Vector2.zero, 101, lib.actor).transform; b.bar = bar;
         }
 

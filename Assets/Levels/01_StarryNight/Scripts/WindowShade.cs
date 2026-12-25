@@ -10,7 +10,7 @@ namespace ArtGame.StarryNight
         public int maxHp = 4;
         public float walkSpeed = 2f, triggerRange = 3.5f, sightRange = 9f, lungeDistance = 3.2f;
         public int lungeTicks = 10, attackGap = 72, riseTicks = 36;
-        public SpriteRenderer body, eyeGlow;
+        public SpriteRenderer body;
         public bool startAwake = true;
 
         public State Current { get; private set; }
@@ -21,17 +21,17 @@ namespace ArtGame.StarryNight
         public Rect HitRect => Alive && Current != State.Rise ? new Rect(pos.x - .55f, pos.y, 1.1f, 2.3f) : new Rect(-9999, -9999, 0, 0);
 
 
-        ClipLibrary lib; SpriteAnim anim; MaterialPropertyBlock mpb;
-        int t, gap = 20, flash, homeDir = -1; bool landedHit; float vy, homeX;
+        ClipLibrary lib; SpriteAnim anim;
+        int t, gap = 20, homeDir = -1; bool landedHit; float vy, homeX;
         static readonly Vector2 Size = new Vector2(1.0f, 2.2f);
 
         bool ready;
-        void Awake() { Hp = maxHp; eyeGlow.enabled = false; }
+        void Awake() { Hp = maxHp; }
 
         /// <summary>第一次推进时初始化。不能放在 Start：同一画面帧里可能连续推进多个逻辑帧。</summary>
         void Init()
         {
-            ready = true; lib = Game.I.levelLib; anim = new SpriteAnim(body); mpb = new MaterialPropertyBlock(); homeX = pos.x;
+            ready = true; lib = Game.I.levelLib; anim = new SpriteAnim(body); homeX = pos.x;
             Enter(startAwake ? State.Walk : State.Rise);
         }
 
@@ -53,7 +53,6 @@ namespace ArtGame.StarryNight
         {
             if (!ready) Init();
             if (gap > 0) gap--;
-            if (flash > 0) flash--;
             var p = Game.I.player; float dx = p.pos.x - pos.x; int dir = dx >= 0 ? 1 : -1;
             float vx = 0;
             switch (Current)
@@ -90,17 +89,15 @@ namespace ArtGame.StarryNight
                 case State.Miss: if (anim.Done) Enter(State.Walk); break;
                 case State.Hit: if (t >= 8) Enter(State.Walk); break;
                 case State.Dying:
-                    if (t == 6) Sfx.PlayAt("Break", pos);
-                    if (t == 6) { body.sprite = lib.Clip("Shade_Break").frames[0].sprite; Game.I.world.Reveal(pos + Vector2.up, 3.4f, .7f); }
-                    if (t == 10) body.sprite = lib.Clip("Shade_Break").frames[1].sprite;
-                    if (t == 13) Fx.Burst(pos + new Vector2(0, 1.2f), 16, 1.1f);
+                    if (t == 6) { Sfx.PlayAt("Break", pos); body.enabled = false; Fx.Play(lib, "Shade_Break", pos, Facing, 13, null, null, 90, 40);      // 裂成几块，化成颜料落在地上，再慢慢淡掉
+                        Game.I.world.Reveal(pos + Vector2.up, 3.4f, .7f); }
                     if (t >= 15) { Destroy(gameObject); gameObject.SetActive(false); return; }
                     break;
             }
             if (vx != 0 && !Supported(pos.x + Mathf.Sign(vx) * .45f + vx / 60f)) vx = 0;   // 不会走下屋顶
             vy -= 60f / 60f; vy = Mathf.Max(vy, -20);
             var m = Mover.Move(ref pos, Size, new Vector2(vx / 60f, vy / 60f), false, .3f); if (m.grounded) vy = 0;
-            if (Current != State.Dying && Current != State.Rise) anim.Tick();
+            if (Current != State.Rise) anim.Tick();
             t++;
         }
 
@@ -120,7 +117,7 @@ namespace ArtGame.StarryNight
         public bool TakeHit(int dmg, int dir, HitKind kind = HitKind.Melee)
         {
             if (!ready || !Alive || Current == State.Rise) return false;
-            Hp -= dmg; flash = 4;
+            Hp -= dmg;
             var d = new Vector2(dir * .25f, 0);
             if (Supported(pos.x + d.x + dir * .3f)) Mover.Move(ref pos, Size, d);
             Fx.Burst(pos + new Vector2(-dir * .3f, 1.2f), 4, .55f);
@@ -137,15 +134,6 @@ namespace ArtGame.StarryNight
             float rise = Current == State.Rise ? Mathf.SmoothStep(0, 1, t / (float)riseTicks) : 1;
             body.transform.localScale = new Vector3(1, Mathf.Max(.02f, rise), 1);
             body.color = new Color(1, 1, 1, rise);
-            body.GetPropertyBlock(mpb); mpb.SetFloat("_Flash", flash > 0 ? .16f : 0); body.SetPropertyBlock(mpb);
-            bool yellow = (Current == State.Tell && anim.Index >= 1) || Current == State.Lunge;
-            eyeGlow.enabled = yellow;
-            if (yellow)
-            {
-                bool l = Current == State.Lunge;
-                eyeGlow.transform.localPosition = new Vector3(Facing * (l ? 1.0f : -.22f), l ? 1.55f : 1.75f, 0);
-                eyeGlow.color = new Color(1, .82f, .23f, .55f);
-            }
         }
     }
 }

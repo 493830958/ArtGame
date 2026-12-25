@@ -13,283 +13,1010 @@ MonoBehaviour:
   m_Name: CommonClips
   m_EditorClassIdentifier: 
   clips:
+  - name: CastArc
+    frames:
+    - sprite: {fileID: 21300000, guid: c80530f6d9de940ca81574afc15ef060, type: 3}
+      subs:
+      - {fileID: 21300000, guid: c80530f6d9de940ca81574afc15ef060, type: 3}
+      - {fileID: 21300000, guid: 84f42035611c74a0596510884f23d3cb, type: 3}
+      - {fileID: 21300000, guid: 15cfdf10888c846f19979a58bf0a144b, type: 3}
+      - {fileID: 21300000, guid: dd92cf717e6604b9092d91d1058c3d37, type: 3}
+      - {fileID: 21300000, guid: 2e00d4b0d6389481992aa202acbb9271, type: 3}
+      - {fileID: 21300000, guid: abe4ab45e41294681b92f1e5aabcd992, type: 3}
+      - {fileID: 21300000, guid: bf9ced3dc9aae456f828c3f0e99f3a8b, type: 3}
+      - {fileID: 21300000, guid: b909c9d414bf84d1e83d086aa48b12d3, type: 3}
+      - {fileID: 21300000, guid: f9e516059d60d4ea891bbca2e7911ab0, type: 3}
+      ticks: 9
+      label: 
+  - name: DashTrail
+    frames:
+    - sprite: {fileID: 21300000, guid: f2495a9bbdb174c78b396874de0f0b34, type: 3}
+      subs:
+      - {fileID: 21300000, guid: f2495a9bbdb174c78b396874de0f0b34, type: 3}
+      - {fileID: 21300000, guid: 732c70862a818407a851464bf6f7f914, type: 3}
+      - {fileID: 21300000, guid: 225ad5a271a6e43b0940310a36acb13b, type: 3}
+      - {fileID: 21300000, guid: 2b1b842b2cfe24cd08081bb38a07f4ee, type: 3}
+      - {fileID: 21300000, guid: 08454e67dc14341f5a1cdadc892133dd, type: 3}
+      - {fileID: 21300000, guid: be00dbf2f73064a7fbf0d8e78b1a019b, type: 3}
+      - {fileID: 21300000, guid: 36ec202a195c44e029881d1d8db011fb, type: 3}
+      - {fileID: 21300000, guid: 4f2407f46d84746399a028cec5cf3335, type: 3}
+      - {fileID: 21300000, guid: a85e3aeb17c544404b0e71d325fa2785, type: 3}
+      - {fileID: 21300000, guid: 5e30644d0dd444cbcbf5d887b5f07081, type: 3}
+      - {fileID: 21300000, guid: 32b8be2dc67f8475c9456827f494ccb6, type: 3}
+      - {fileID: 21300000, guid: b423271143eb742a6ac22b7856110f1c, type: 3}
+      - {fileID: 21300000, guid: 8ff811c37ad8e4e88a1d3fa330bfafc0, type: 3}
+      - {fileID: 21300000, guid: 0d482a079112e43d2b26c81fe083227f, type: 3}
+      - {fileID: 21300000, guid: 93102272de02141c2a0e7fe08e3daddb, type: 3}
+      ticks: 15
+      label: 
+  - name: Hero_CastEnd
+    frames:
+    - sprite: {fileID: 21300000, guid: 3c3db37192c16432a94d32964f5a8567, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 3c3db37192c16432a94d32964f5a8567, type: 3}
+      - {fileID: 21300000, guid: e634165444077445f818fadd959f4d14, type: 3}
+      - {fileID: 21300000, guid: d9bbe1c5f147744908b99e4a694ea162, type: 3}
+      - {fileID: 21300000, guid: 9834504ef9b644a158041f6d721140ff, type: 3}
+      ticks: 8
+      label: 
   - name: Hero_Cast
     frames:
     - sprite: {fileID: 21300000, guid: 692fc50714bdc492994b03941b132154, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 692fc50714bdc492994b03941b132154, type: 3}
+      - {fileID: 21300000, guid: a3378ab25704a479ba0c4b3499beff36, type: 3}
+      - {fileID: 21300000, guid: b7ad7a1a06c36473bb03be3512c74102, type: 3}
+      - {fileID: 21300000, guid: 2fac005b6b3fe49d7af034145a26a60c, type: 3}
+      - {fileID: 21300000, guid: f49a24d5b113646e5a2dc8c155882ed0, type: 3}
       ticks: 5
-      label: "\u84C4\u7B14"
+      label: 
     - sprite: {fileID: 21300000, guid: 0a1a6c2c661b84401b1dca69a509a1ce, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 0a1a6c2c661b84401b1dca69a509a1ce, type: 3}
+      - {fileID: 21300000, guid: 1ca2ed741455e422d986a42015b8897d, type: 3}
+      - {fileID: 21300000, guid: eef5b20ffc6e74caab1a51b03c9e8dbb, type: 3}
       ticks: 3
-      label: "\u7529\u51FA"
+      label: 
     - sprite: {fileID: 21300000, guid: 8227de8303e1745f5a00a89e414a2ff5, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 8227de8303e1745f5a00a89e414a2ff5, type: 3}
+      - {fileID: 21300000, guid: bb84e752cf055499089fb9750122993f, type: 3}
+      - {fileID: 21300000, guid: 2563ad52fc6a2421c925f1620c23230c, type: 3}
+      - {fileID: 21300000, guid: f17a21646d482430999353f8da84ff24, type: 3}
+      - {fileID: 21300000, guid: 219bbd78779024491afd1f1e22708467, type: 3}
       ticks: 5
-      label: "\u9001\u7B14"
+      label: 
     - sprite: {fileID: 21300000, guid: 4b808b1c4568b4898a6ca271a830c89f, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 4b808b1c4568b4898a6ca271a830c89f, type: 3}
+      - {fileID: 21300000, guid: 392f38b512ffb420b9631b92dc39512c, type: 3}
+      - {fileID: 21300000, guid: 0e35bf62e5a34455382093131084be9b, type: 3}
+      - {fileID: 21300000, guid: f329aa0e37d57451ebeb38aceea6254c, type: 3}
+      - {fileID: 21300000, guid: eedbfb4fbb7da4efcb75ec4a04d02ea0, type: 3}
+      - {fileID: 21300000, guid: e18b76880bd23414e851383d2987d106, type: 3}
+      - {fileID: 21300000, guid: 09a25f69f7f194586b020b11653fdd6a, type: 3}
       ticks: 7
-      label: "\u6536\u7B14"
+      label: 
+  - name: Hero_Combo1End
+    frames:
+    - sprite: {fileID: 21300000, guid: c402d23bad7d04b3680ee8be539771c2, type: 3}
+      subs:
+      - {fileID: 21300000, guid: c402d23bad7d04b3680ee8be539771c2, type: 3}
+      - {fileID: 21300000, guid: 22eafea8d616442c18eb9b69acad63fb, type: 3}
+      - {fileID: 21300000, guid: 6304eb59214964fe1b8ef584d91d4dd8, type: 3}
+      - {fileID: 21300000, guid: 5a26a0039cd71429caf20068c370868e, type: 3}
+      - {fileID: 21300000, guid: 5da639f8869c2499dbd47e9609efd1e0, type: 3}
+      ticks: 10
+      label: 
+  - name: Hero_Combo2End
+    frames:
+    - sprite: {fileID: 21300000, guid: 3e042135176cd49c48dd47740e4d64c9, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 3e042135176cd49c48dd47740e4d64c9, type: 3}
+      - {fileID: 21300000, guid: 82aea4db8ac044159a728eb3f73ff762, type: 3}
+      - {fileID: 21300000, guid: f81a1b5b878c34af29ea835909184c7d, type: 3}
+      - {fileID: 21300000, guid: e85a0110bec9e497983746c183a557fb, type: 3}
+      - {fileID: 21300000, guid: e612914dcccdd4b1293e567b6e0414d5, type: 3}
+      ticks: 10
+      label: 
+  - name: Hero_ComboEnd
+    frames:
+    - sprite: {fileID: 21300000, guid: 12cdff62233a144b8ab83be932c3754f, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 12cdff62233a144b8ab83be932c3754f, type: 3}
+      - {fileID: 21300000, guid: a70a49e1acfd04afeaea98d5b5097f77, type: 3}
+      - {fileID: 21300000, guid: e982e440870ae4f1f8efb1aa7cd48fd3, type: 3}
+      - {fileID: 21300000, guid: 5865dd6e26ebf4f3dbd50a52a9dccef8, type: 3}
+      - {fileID: 21300000, guid: f4faeab1a004349c1879041d6c5488fa, type: 3}
+      - {fileID: 21300000, guid: 39af12f3865b34247b28c58e92d6f7eb, type: 3}
+      ticks: 12
+      label: 
   - name: Hero_Combo
     frames:
     - sprite: {fileID: 21300000, guid: 7271d18c88af04e469d046077b014fcd, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 7271d18c88af04e469d046077b014fcd, type: 3}
+      - {fileID: 21300000, guid: 48c4be7264e3d4a89adb5b9e66559210, type: 3}
+      - {fileID: 21300000, guid: 315a71a62f46340c8b9e8c1ab97bb3a6, type: 3}
       ticks: 3
-      label: "\u4E00\u6BB5 \xB7 \u9884\u5907"
+      label: 
     - sprite: {fileID: 21300000, guid: 33433b2962747419d936916140835cdc, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 33433b2962747419d936916140835cdc, type: 3}
+      - {fileID: 21300000, guid: 6ec4fdac83fb245bd944db6b37787c23, type: 3}
+      - {fileID: 21300000, guid: 4f5c504a13ee54c16bd5b6e01f19a753, type: 3}
       ticks: 3
-      label: "\u4E00\u6BB5 \xB7 \u4E0B\u5288"
+      label: 
     - sprite: {fileID: 21300000, guid: 221099362010541df8a6ef9a75ef9afe, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 221099362010541df8a6ef9a75ef9afe, type: 3}
+      - {fileID: 21300000, guid: 39b32cf70ad7c4b4382c81c09808b2c0, type: 3}
+      - {fileID: 21300000, guid: 37958b6388ec7470eb84b8d6af24383a, type: 3}
+      - {fileID: 21300000, guid: b793bce14cf2f4929bd158e165ec3e66, type: 3}
+      - {fileID: 21300000, guid: e1163ec7a6e2e4c40b068edc8010b444, type: 3}
+      - {fileID: 21300000, guid: 3fbdc90880cc0437b9341d1e082c1583, type: 3}
       ticks: 6
-      label: "\u4E00\u6BB5 \xB7 \u4F59\u52BF"
+      label: 
     - sprite: {fileID: 21300000, guid: 17f2b96e1fe8846be8ad74917f7c5def, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 17f2b96e1fe8846be8ad74917f7c5def, type: 3}
+      - {fileID: 21300000, guid: d62a55f374c7847799adbee11e8b274c, type: 3}
+      - {fileID: 21300000, guid: 87bcd418ce8814d9fb0c49ef04d1f57f, type: 3}
       ticks: 3
-      label: "\u4E8C\u6BB5 \xB7 \u9884\u5907"
+      label: 
     - sprite: {fileID: 21300000, guid: ba86686e244f445679604027489c27dd, type: 3}
+      subs:
+      - {fileID: 21300000, guid: ba86686e244f445679604027489c27dd, type: 3}
+      - {fileID: 21300000, guid: d75b2fcc93fec44e2a122cc4afd21ef4, type: 3}
+      - {fileID: 21300000, guid: c778c77f7bece4ca19fd84b3cb631d78, type: 3}
       ticks: 3
-      label: "\u4E8C\u6BB5 \xB7 \u4E0A\u64A9"
+      label: 
     - sprite: {fileID: 21300000, guid: 56d2e310eb08f4900a5aeaf1caf37e59, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 56d2e310eb08f4900a5aeaf1caf37e59, type: 3}
+      - {fileID: 21300000, guid: c4a00bd2379754c77867a6d8d4412eca, type: 3}
+      - {fileID: 21300000, guid: b2a90e9ba02ed4ed58e556890346509f, type: 3}
+      - {fileID: 21300000, guid: f46085dfa714543f994fe162f37cec41, type: 3}
+      - {fileID: 21300000, guid: 499ad958f4aa34d5eb2c2a5c9ba990b1, type: 3}
+      - {fileID: 21300000, guid: 75338afb8b78e41179e18bd8cf9d3d65, type: 3}
+      - {fileID: 21300000, guid: bf34e94ac30114260afff8a7dba8e8df, type: 3}
       ticks: 7
-      label: "\u4E8C\u6BB5 \xB7 \u4F59\u52BF"
+      label: 
     - sprite: {fileID: 21300000, guid: a63a930a1a08b4bed81608d0fdd15d7c, type: 3}
+      subs:
+      - {fileID: 21300000, guid: a63a930a1a08b4bed81608d0fdd15d7c, type: 3}
+      - {fileID: 21300000, guid: b121da2a6dc8b4c769a268eccc70a523, type: 3}
+      - {fileID: 21300000, guid: f1030243f436b4a7ab42f1d7656cc276, type: 3}
+      - {fileID: 21300000, guid: 7cc40aa23eca14c6683c20811cc66002, type: 3}
+      - {fileID: 21300000, guid: f34a2c305454d48ffb3d73a30ee1e2e4, type: 3}
+      - {fileID: 21300000, guid: ee55b1f0ca7044e9fab6b42613a8f882, type: 3}
+      - {fileID: 21300000, guid: e325046fd57f64a1dbff3ab014a84c5b, type: 3}
       ticks: 7
-      label: "\u4E09\u6BB5 \xB7 \u84C4\u529B"
+      label: 
     - sprite: {fileID: 21300000, guid: f301878d70ce04ac999dfa915a669e04, type: 3}
+      subs:
+      - {fileID: 21300000, guid: f301878d70ce04ac999dfa915a669e04, type: 3}
+      - {fileID: 21300000, guid: bdfba60dccee74520af5a6d7911febab, type: 3}
+      - {fileID: 21300000, guid: c62a46fa586d94769bdd108fc480c600, type: 3}
+      - {fileID: 21300000, guid: 420b1f0ae3cd844eb840019899837834, type: 3}
+      - {fileID: 21300000, guid: b2617617eb6e342a681785c4012694dc, type: 3}
       ticks: 5
-      label: "\u4E09\u6BB5 \xB7 \u8DC3\u8D77"
+      label: 
     - sprite: {fileID: 21300000, guid: 0b0bcbf9c765f42319023db6912792a0, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 0b0bcbf9c765f42319023db6912792a0, type: 3}
+      - {fileID: 21300000, guid: 554b2e847d7ce4288b999a6b12220b29, type: 3}
+      - {fileID: 21300000, guid: a77b78e138856417e866f752ae406f12, type: 3}
       ticks: 3
-      label: "\u4E09\u6BB5 \xB7 \u7838\u4E0B"
+      label: 
     - sprite: {fileID: 21300000, guid: 09df17ffec10148e38505e8449bb979c, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 09df17ffec10148e38505e8449bb979c, type: 3}
+      - {fileID: 21300000, guid: a379e1e024bf24e79bb82e196134538e, type: 3}
+      - {fileID: 21300000, guid: cdcba2064c2194fa5b07a2c5d35f70e5, type: 3}
+      - {fileID: 21300000, guid: ec65f3a3ee6d740d297d5b0a21795ca3, type: 3}
+      - {fileID: 21300000, guid: 0e91ab6b08261400b8f539b9e5d898fd, type: 3}
+      - {fileID: 21300000, guid: 5553007b301204765a77272f5a90fcd7, type: 3}
+      - {fileID: 21300000, guid: 105b1561c996f47a2bdfd256de8d39fc, type: 3}
+      - {fileID: 21300000, guid: 3bf96ae5661854ac490a1f1360b0ac24, type: 3}
+      - {fileID: 21300000, guid: 1288e8df40b3b4f1d835601b96598fd5, type: 3}
+      - {fileID: 21300000, guid: d83e70ac9239a47f58e51d9e5c1ee2b5, type: 3}
+      - {fileID: 21300000, guid: 034a3441bbe644389a589fe906676680, type: 3}
+      - {fileID: 21300000, guid: 38e37292f68e9495fb7b4b1c3a242924, type: 3}
+      - {fileID: 21300000, guid: 5bea1440d1a3846b895a496e8a326ac7, type: 3}
+      - {fileID: 21300000, guid: f3647d3ce163c45ce8f083b0a73be756, type: 3}
       ticks: 14
-      label: "\u4E09\u6BB5 \xB7 \u6536\u52BF"
+      label: 
+  - name: Hero_DashEnd
+    frames:
+    - sprite: {fileID: 21300000, guid: cf30d8984f265473fbd7d8c28e425037, type: 3}
+      subs:
+      - {fileID: 21300000, guid: cf30d8984f265473fbd7d8c28e425037, type: 3}
+      - {fileID: 21300000, guid: d34fff16daf304a16a89d63c5ef87067, type: 3}
+      ticks: 4
+      label: 
   - name: Hero_Dash
     frames:
     - sprite: {fileID: 21300000, guid: d9c4eaf95532a4191abf4f7042e56867, type: 3}
+      subs:
+      - {fileID: 21300000, guid: d9c4eaf95532a4191abf4f7042e56867, type: 3}
       ticks: 2
-      label: "\u8D77\u52BF"
+      label: 
     - sprite: {fileID: 21300000, guid: 02c0969e8f6db49f98dd62799f22cc95, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 02c0969e8f6db49f98dd62799f22cc95, type: 3}
+      - {fileID: 21300000, guid: 38eac480f83a342b98cc9f5d8a251862, type: 3}
       ticks: 4
-      label: "\u7A81\u8FDB"
+      label: 
     - sprite: {fileID: 21300000, guid: 2eb173867728c4126bc041161caaf745, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 2eb173867728c4126bc041161caaf745, type: 3}
+      - {fileID: 21300000, guid: 9a4fd48d6bf5c491aa110abe1cb905ff, type: 3}
+      - {fileID: 21300000, guid: 7bff5916226984ca498025d042e33c5e, type: 3}
       ticks: 5
-      label: "\u7A81\u8FDB \xB7 \u5EF6\u7EED"
+      label: 
     - sprite: {fileID: 21300000, guid: 15c912e411b734d55a67bc813b8b02d2, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 15c912e411b734d55a67bc813b8b02d2, type: 3}
+      - {fileID: 21300000, guid: c6394edc6583c4b409d343ce551139f3, type: 3}
+      - {fileID: 21300000, guid: a651ee58a185a470096b8478def33497, type: 3}
       ticks: 5
-      label: "\u5239\u505C"
+      label: 
     - sprite: {fileID: 21300000, guid: 9efb719b4aea544cd8bcae27c84e0951, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 9efb719b4aea544cd8bcae27c84e0951, type: 3}
+      - {fileID: 21300000, guid: 2a96c1a5e64134658aee62c12be0c13b, type: 3}
       ticks: 4
-      label: "\u56DE\u7A33"
+      label: 
   - name: Hero_Down
     frames:
     - sprite: {fileID: 21300000, guid: 7d5541d4dc3d7433b9f05187ddb6bd0c, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 7d5541d4dc3d7433b9f05187ddb6bd0c, type: 3}
+      - {fileID: 21300000, guid: 4697e6d04a025452a944ec18e68edfe9, type: 3}
       ticks: 4
-      label: "\u547D\u4E2D"
+      label: 
     - sprite: {fileID: 21300000, guid: 3c860a4284183420f87ec46ea07741fb, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 3c860a4284183420f87ec46ea07741fb, type: 3}
+      - {fileID: 21300000, guid: f707cda6fce4a4bfaa2ce716ab1aeae2, type: 3}
+      - {fileID: 21300000, guid: d1db6c2ec2aaf46bf8ad5965d5943267, type: 3}
+      - {fileID: 21300000, guid: de1162d1fe3cb40f3867c63c99339ee5, type: 3}
+      - {fileID: 21300000, guid: 166ac4f044d044068aea5cb0e85c597e, type: 3}
+      - {fileID: 21300000, guid: 7e2b8bd1113d34dfba1907689f596c97, type: 3}
+      - {fileID: 21300000, guid: f519708d99d3a4c4d9618cfdeeb5f70b, type: 3}
       ticks: 14
-      label: "\u6491\u4F4F"
+      label: 
     - sprite: {fileID: 21300000, guid: 368071c4aa2c74c899a3c1838826a6fc, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 368071c4aa2c74c899a3c1838826a6fc, type: 3}
+      - {fileID: 21300000, guid: 08341c2b86a13436b89e70531471b925, type: 3}
+      - {fileID: 21300000, guid: c17346cbda9f84b07abd196c39ef19d7, type: 3}
+      - {fileID: 21300000, guid: d159fcb294eb845799c8bd41ac3d314f, type: 3}
+      - {fileID: 21300000, guid: dfc638a3625df48468b8742fa4aed214, type: 3}
+      - {fileID: 21300000, guid: e36afc88c7056447caca5cb2b39d5d36, type: 3}
+      - {fileID: 21300000, guid: 52c46ad374f654a8e958a43b2d2d4e08, type: 3}
+      - {fileID: 21300000, guid: f928079f1acde47c387bc0947629695c, type: 3}
       ticks: 16
-      label: "\u8DEA\u4E0B"
+      label: 
     - sprite: {fileID: 21300000, guid: d76f1ebf7e79b488ca863ec6a1382779, type: 3}
+      subs:
+      - {fileID: 21300000, guid: d76f1ebf7e79b488ca863ec6a1382779, type: 3}
+      - {fileID: 21300000, guid: 5df74e462dc3b4d68a1b7c807ec1a000, type: 3}
+      - {fileID: 21300000, guid: 27edc8225e80d4a3db14d6c27d30576c, type: 3}
+      - {fileID: 21300000, guid: 6122ce1a0d9c14d2ab16d7a5217cca77, type: 3}
       ticks: 8
-      label: "\u5012\u5730"
+      label: 
     - sprite: {fileID: 21300000, guid: ddb08f26c7871486eb27011ca92157a5, type: 3}
+      subs:
+      - {fileID: 21300000, guid: ddb08f26c7871486eb27011ca92157a5, type: 3}
+      - {fileID: 21300000, guid: 300d5e6e7eb4c4015ae17dfe9bf84fcd, type: 3}
+      - {fileID: 21300000, guid: 2efe7b255dcaa421fa6c5fcdd5c5238b, type: 3}
+      - {fileID: 21300000, guid: 955ce252357a446148faeb7fd48215a4, type: 3}
+      - {fileID: 21300000, guid: 86f8020cafe3c4b4f98b556597d15998, type: 3}
+      - {fileID: 21300000, guid: 3d1f8c19acf46461497044934a63388c, type: 3}
+      - {fileID: 21300000, guid: d0d50b65c6fd848649ae8c549dec48cc, type: 3}
+      - {fileID: 21300000, guid: 2c7cc95ee29b14621ad0cf012d7db5cf, type: 3}
+      - {fileID: 21300000, guid: 33aba5728f4284889a4d2f1eafcbd1ab, type: 3}
       ticks: 18
-      label: "\u892A\u8272"
+      label: 
     - sprite: {fileID: 21300000, guid: 4327d0538d8ba4f82ac4ce22a6c7753d, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 4327d0538d8ba4f82ac4ce22a6c7753d, type: 3}
+      - {fileID: 21300000, guid: dc4885702ee94486da1ad28d17eb55a6, type: 3}
+      - {fileID: 21300000, guid: aebc149a31cfd4ecfbfda502b0c80087, type: 3}
+      - {fileID: 21300000, guid: a9c7edccd8c094adf9d3d561218bacac, type: 3}
+      - {fileID: 21300000, guid: 13d4ede99319f4f798eb751822e41245, type: 3}
+      - {fileID: 21300000, guid: 3e913001ab21f4910aeed5130602d932, type: 3}
+      - {fileID: 21300000, guid: 96f670e85311c4f23836925fcf3ff8c9, type: 3}
+      - {fileID: 21300000, guid: 684fe3a82a76842aa82cdd9c139c52cd, type: 3}
+      - {fileID: 21300000, guid: 8906d121b36a446e5951e60b033a68b2, type: 3}
+      - {fileID: 21300000, guid: 2ffe0b5d2f5aa4fb6a41c5b3ce537ac5, type: 3}
+      - {fileID: 21300000, guid: 0cba6ab1d1c4e43fcaf10d41d80084f9, type: 3}
+      - {fileID: 21300000, guid: 8c5711ed4231842a696f65093717b9c5, type: 3}
       ticks: 24
-      label: "\u53EA\u5269\u8349\u7A3F"
+      label: 
+  - name: Hero_HurtEnd
+    frames:
+    - sprite: {fileID: 21300000, guid: 0098deb8c33354acbad48d36d0761322, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 0098deb8c33354acbad48d36d0761322, type: 3}
+      - {fileID: 21300000, guid: b9b125689adc343099c669d9a5b3b550, type: 3}
+      - {fileID: 21300000, guid: a83dc3897e1eb40ff8aec36dd49f1c4f, type: 3}
+      - {fileID: 21300000, guid: a22b3406051d74333b9513843ccd3193, type: 3}
+      - {fileID: 21300000, guid: 6a674888f3d0445448d1468c72fe9ed8, type: 3}
+      ticks: 9
+      label: 
   - name: Hero_Hurt
     frames:
     - sprite: {fileID: 21300000, guid: 7ccd6ec032d864e558fac1773c2357de, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 7ccd6ec032d864e558fac1773c2357de, type: 3}
+      - {fileID: 21300000, guid: 28e0d84ac3e5b498098ca2cc658a0078, type: 3}
+      - {fileID: 21300000, guid: 82236a22b8cef43deb1416774f9ce805, type: 3}
       ticks: 3
-      label: "\u547D\u4E2D"
+      label: 
     - sprite: {fileID: 21300000, guid: e91bdbbda70d9466cbea62f6a84a9059, type: 3}
+      subs:
+      - {fileID: 21300000, guid: e91bdbbda70d9466cbea62f6a84a9059, type: 3}
+      - {fileID: 21300000, guid: 6cca3bf5564684852aa936dddbe9ce41, type: 3}
+      - {fileID: 21300000, guid: de6b58587a0f24ba89e9a2596a385915, type: 3}
+      - {fileID: 21300000, guid: 6ef1f681027dd4f03b87a3f070a2e5e1, type: 3}
+      - {fileID: 21300000, guid: 63a641693b02848e3aa2333fa949e067, type: 3}
+      - {fileID: 21300000, guid: a2f57c44dc64240bd867390d402ee446, type: 3}
+      - {fileID: 21300000, guid: f09017115dc7146558b45de383e38531, type: 3}
+      - {fileID: 21300000, guid: 0e6c3ca33ac0247b7bfead2275912173, type: 3}
       ticks: 8
-      label: "\u540E\u9000"
+      label: 
     - sprite: {fileID: 21300000, guid: 9c963ae89420842168490f204be526de, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 9c963ae89420842168490f204be526de, type: 3}
+      - {fileID: 21300000, guid: a88ea913853b74122978417fb1433b1f, type: 3}
+      - {fileID: 21300000, guid: 27ed144538ca94750b4cd2d7f1093b79, type: 3}
+      - {fileID: 21300000, guid: afa21f455540544c881ce35442472bae, type: 3}
+      - {fileID: 21300000, guid: 412b5174d69d941ed866817cadaa629b, type: 3}
       ticks: 5
-      label: "\u843D\u811A"
+      label: 
     - sprite: {fileID: 21300000, guid: 06e6af1af53af4a41beb4eaec8544f43, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 06e6af1af53af4a41beb4eaec8544f43, type: 3}
+      - {fileID: 21300000, guid: b7159b60762c34a6eabf43903762e042, type: 3}
+      - {fileID: 21300000, guid: 2cf309a624e4c4456af83e495608be29, type: 3}
+      - {fileID: 21300000, guid: 14ad31983f21b46b49b2d15edeaea8ae, type: 3}
+      - {fileID: 21300000, guid: cccd3430f32c34750bdf9791dc412338, type: 3}
+      - {fileID: 21300000, guid: 2b49f9b04c1f0455182478baf0df826f, type: 3}
       ticks: 6
-      label: "\u7AD9\u7A33"
+      label: 
   - name: Hero_IdleBare
     frames:
     - sprite: {fileID: 21300000, guid: d93fc8d9e727e4ff8b2b63930a70d3b5, type: 3}
+      subs:
+      - {fileID: 21300000, guid: d93fc8d9e727e4ff8b2b63930a70d3b5, type: 3}
+      - {fileID: 21300000, guid: aae84c9310f364b6c9ef1ea81d89e16c, type: 3}
+      - {fileID: 21300000, guid: 112c72a322e824ad9ba822649885d30b, type: 3}
+      - {fileID: 21300000, guid: 6ec80de882f1a4bac9089014096ae7be, type: 3}
+      - {fileID: 21300000, guid: 3540bb3d093b245d38182cb52da04c1e, type: 3}
       ticks: 14
-      label: "\u5438\u6C14"
+      label: 
     - sprite: {fileID: 21300000, guid: 73ef82890286c4b6380474fe1fbb9a34, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 73ef82890286c4b6380474fe1fbb9a34, type: 3}
+      - {fileID: 21300000, guid: 5a604a968550c444c9ce52ab7070a2a4, type: 3}
+      - {fileID: 21300000, guid: 1f7188c68b7964eacbd2903209d4711e, type: 3}
+      - {fileID: 21300000, guid: b468e791febe344eda774844f030d350, type: 3}
+      - {fileID: 21300000, guid: fca432bbf864b4915858e07c31284569, type: 3}
       ticks: 14
-      label: "\u5438\u6EE1"
+      label: 
     - sprite: {fileID: 21300000, guid: 0e407ee0a44bc42be94fd7f2328be0b3, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 0e407ee0a44bc42be94fd7f2328be0b3, type: 3}
+      - {fileID: 21300000, guid: 5365a2098b3cc47eea14efc841489ca3, type: 3}
+      - {fileID: 21300000, guid: 3fe56d9f9013749cb83f4a58d44c941f, type: 3}
+      - {fileID: 21300000, guid: e93eedf1e187a421183a7698f075a3b8, type: 3}
+      - {fileID: 21300000, guid: d57683bd2338c4c44b199fc7e2a7cc22, type: 3}
       ticks: 14
-      label: "\u547C\u6C14"
+      label: 
     - sprite: {fileID: 21300000, guid: 7fdfc14e9be9549deaad1e49445170a6, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 7fdfc14e9be9549deaad1e49445170a6, type: 3}
+      - {fileID: 21300000, guid: 58af8467499cc417b88ac8a45bceba78, type: 3}
+      - {fileID: 21300000, guid: 94ca850c6a87f4c98bba6db020de8eb8, type: 3}
+      - {fileID: 21300000, guid: bd644777fe7c84a00ad8b5c2207c4c83, type: 3}
+      - {fileID: 21300000, guid: d7e1b38c64d184e909b2d67446c06530, type: 3}
       ticks: 14
-      label: "\u6C89\u80A9"
+      label: 
     - sprite: {fileID: 21300000, guid: 5e778cac4b56044b2876f301aa9f7229, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 5e778cac4b56044b2876f301aa9f7229, type: 3}
+      - {fileID: 21300000, guid: bd1b8ad183a4440e09858c494ccbcf3a, type: 3}
+      - {fileID: 21300000, guid: 1b2554407925248e9a82ff995730211a, type: 3}
+      - {fileID: 21300000, guid: 2152ff55da00b402ea4ae73ab8237450, type: 3}
+      - {fileID: 21300000, guid: f3e123abf47bd41febaec554815dda10, type: 3}
       ticks: 14
-      label: "\u6700\u4F4E"
+      label: 
     - sprite: {fileID: 21300000, guid: 303aa54f3304a4e47bed495233c90cbc, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 303aa54f3304a4e47bed495233c90cbc, type: 3}
+      - {fileID: 21300000, guid: 91e189bf666574902b34023b00b5109e, type: 3}
+      - {fileID: 21300000, guid: 678a4fa28985145f3a13653739fa931d, type: 3}
+      - {fileID: 21300000, guid: e17f160468b1f4992aef5c8220b1de32, type: 3}
+      - {fileID: 21300000, guid: bc4c83bf8d16d4501857f90449cf811a, type: 3}
       ticks: 14
-      label: "\u56DE\u5347"
+      label: 
   - name: Hero_Idle
     frames:
     - sprite: {fileID: 21300000, guid: 4b63b90a0e0674afdb6fff920168a73b, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 4b63b90a0e0674afdb6fff920168a73b, type: 3}
+      - {fileID: 21300000, guid: ca1f26eff23a64d0484093f62643439d, type: 3}
+      - {fileID: 21300000, guid: bf3a9ca34b90245f6b4bc5b1f73a1a3f, type: 3}
+      - {fileID: 21300000, guid: b6e2f8c0f1b7e45d2845d6e490604162, type: 3}
+      - {fileID: 21300000, guid: f2997c42cdb6b4b4fa530b6648adbee0, type: 3}
       ticks: 14
-      label: "\u5438\u6C14"
+      label: 
     - sprite: {fileID: 21300000, guid: 38a1a6cfd12e74b61b448e17c3e3a29f, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 38a1a6cfd12e74b61b448e17c3e3a29f, type: 3}
+      - {fileID: 21300000, guid: cdd7e5c99b9c74dc79d3d4bc92903bd3, type: 3}
+      - {fileID: 21300000, guid: f6527c9afa2e6442e866df32cef719c7, type: 3}
+      - {fileID: 21300000, guid: a16705eb38fd843a194c9923bf1c441e, type: 3}
+      - {fileID: 21300000, guid: 30a25947827534780a4634e44feb6d24, type: 3}
       ticks: 14
-      label: "\u5438\u6EE1"
+      label: 
     - sprite: {fileID: 21300000, guid: 853402ce3f8374351a49403885a40bca, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 853402ce3f8374351a49403885a40bca, type: 3}
+      - {fileID: 21300000, guid: b3f7f753c8d9046188f43ac1d9d4daee, type: 3}
+      - {fileID: 21300000, guid: eb9631cd3b9cb42eb9cb0296888babbb, type: 3}
+      - {fileID: 21300000, guid: 3dc1dfe443b27442d9c9ac62333c295c, type: 3}
+      - {fileID: 21300000, guid: 150a58b3b6d5c4df89d43d6218305c6c, type: 3}
       ticks: 14
-      label: "\u547C\u6C14"
+      label: 
     - sprite: {fileID: 21300000, guid: f9a2a0dc9143e40d6a422508638aa88e, type: 3}
+      subs:
+      - {fileID: 21300000, guid: f9a2a0dc9143e40d6a422508638aa88e, type: 3}
+      - {fileID: 21300000, guid: 025003e877442485ab095496306747c9, type: 3}
+      - {fileID: 21300000, guid: 511efc8ccd2ac4cb6942e6922c8b3156, type: 3}
+      - {fileID: 21300000, guid: 0e3025df6b70e4141bd1465655400442, type: 3}
+      - {fileID: 21300000, guid: bd0cf330d8d5e4e55a347c94a71d4530, type: 3}
       ticks: 14
-      label: "\u6C89\u80A9"
+      label: 
     - sprite: {fileID: 21300000, guid: c86e04faa0e1f47238cc0f01df075502, type: 3}
+      subs:
+      - {fileID: 21300000, guid: c86e04faa0e1f47238cc0f01df075502, type: 3}
+      - {fileID: 21300000, guid: 6e784e1f595a8451f8f05e9a4277acd1, type: 3}
+      - {fileID: 21300000, guid: 26e35dd5d246f4d0bac2e97ebd0fa2d7, type: 3}
+      - {fileID: 21300000, guid: 17fdf5b43c83a4773ac290a44269740b, type: 3}
+      - {fileID: 21300000, guid: 576d2de129cd648339ef0c692a7902bd, type: 3}
       ticks: 14
-      label: "\u6700\u4F4E"
+      label: 
     - sprite: {fileID: 21300000, guid: a15b4a23c5f4c40e1a19b9fac7fd6e4f, type: 3}
+      subs:
+      - {fileID: 21300000, guid: a15b4a23c5f4c40e1a19b9fac7fd6e4f, type: 3}
+      - {fileID: 21300000, guid: 3e67353e25d2349cb8e4f8a96f43454f, type: 3}
+      - {fileID: 21300000, guid: 8c831f6bddf1743eb9974cbf617ce793, type: 3}
+      - {fileID: 21300000, guid: 675644f878dc14a1aa7a229044cc3cf6, type: 3}
+      - {fileID: 21300000, guid: b58d2b85f28884d92a060c6c9346909e, type: 3}
       ticks: 14
-      label: "\u56DE\u5347"
+      label: 
   - name: Hero_JumpBare
     frames:
     - sprite: {fileID: 21300000, guid: 296bdc9f420b34cf1be9ea75fdd48b94, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 296bdc9f420b34cf1be9ea75fdd48b94, type: 3}
       ticks: 2
-      label: "\u538B\u7F29"
+      label: 
     - sprite: {fileID: 21300000, guid: e0bdf1c240a164f9a9d921c1157c3bc3, type: 3}
+      subs:
+      - {fileID: 21300000, guid: e0bdf1c240a164f9a9d921c1157c3bc3, type: 3}
+      - {fileID: 21300000, guid: e7b550d29434e48298db66c207e0250d, type: 3}
+      - {fileID: 21300000, guid: a5a397db3264f49a6b5ba2c39caed835, type: 3}
+      - {fileID: 21300000, guid: b6d39e6a2e6d149bebd2dc6d0b928553, type: 3}
       ticks: 7
-      label: "\u8E6C\u8D77"
+      label: 
     - sprite: {fileID: 21300000, guid: e665a506e00a548e986d62d464aa970a, type: 3}
+      subs:
+      - {fileID: 21300000, guid: e665a506e00a548e986d62d464aa970a, type: 3}
+      - {fileID: 21300000, guid: fba969f250d4b4c8496cf49ee805fa70, type: 3}
+      - {fileID: 21300000, guid: 71a34691a32444564a0267454882d76b, type: 3}
+      - {fileID: 21300000, guid: 31c3399d0af0a4c309fb9c2276708511, type: 3}
+      - {fileID: 21300000, guid: a6361d808abd2460b8bf2dbe1d847f48, type: 3}
       ticks: 10
-      label: "\u4E0A\u5347"
+      label: 
     - sprite: {fileID: 21300000, guid: e7876d30b3f6d473385ecda2537cdbc1, type: 3}
+      subs:
+      - {fileID: 21300000, guid: e7876d30b3f6d473385ecda2537cdbc1, type: 3}
+      - {fileID: 21300000, guid: a4557aba6d84a43f19af0445a61b69b2, type: 3}
+      - {fileID: 21300000, guid: 7328c481cebae406b9b16ef270a4a8d1, type: 3}
+      - {fileID: 21300000, guid: 1f069a262f7ff4ca6ac69b7ebb1c0df8, type: 3}
       ticks: 8
-      label: "\u9876\u70B9\uFF08\u6EDE\u7A7A\uFF09"
+      label: 
     - sprite: {fileID: 21300000, guid: abc5bd88d3e3c479a9fa996e6aaac408, type: 3}
+      subs:
+      - {fileID: 21300000, guid: abc5bd88d3e3c479a9fa996e6aaac408, type: 3}
+      - {fileID: 21300000, guid: 46cccb8cde21545abb4927b555da4d88, type: 3}
+      - {fileID: 21300000, guid: e1c5012134923490e821221fc4f6ec64, type: 3}
       ticks: 6
-      label: "\u8F6C\u843D"
+      label: 
     - sprite: {fileID: 21300000, guid: cdd0e891881d34388b7abf1be6ec401d, type: 3}
+      subs:
+      - {fileID: 21300000, guid: cdd0e891881d34388b7abf1be6ec401d, type: 3}
+      - {fileID: 21300000, guid: 11edfb88b5c9b4bc2a8f52a662ba1f94, type: 3}
+      - {fileID: 21300000, guid: 8354b1f35902d4d77ab587b1c79c9eed, type: 3}
+      - {fileID: 21300000, guid: 21eb8453c9ffb4f999b74b3e713e9a1d, type: 3}
+      - {fileID: 21300000, guid: 86891ff97ad3b467cbf37eefd2c947e3, type: 3}
       ticks: 9
-      label: "\u4E0B\u843D"
+      label: 
     - sprite: {fileID: 21300000, guid: 42d7d35a2487a4a7e90c9da3dc857609, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 42d7d35a2487a4a7e90c9da3dc857609, type: 3}
+      - {fileID: 21300000, guid: 5b23969bf03544bd88f3746e073e3130, type: 3}
       ticks: 4
-      label: "\u843D\u5730"
+      label: 
     - sprite: {fileID: 21300000, guid: 15532ac7dbc744ca2b2eb46e1a3a9183, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 15532ac7dbc744ca2b2eb46e1a3a9183, type: 3}
+      - {fileID: 21300000, guid: 91027b1596bc8470c8e8a6d5c6b573d7, type: 3}
+      - {fileID: 21300000, guid: bb4f810ed117545f68754eea735ffa2b, type: 3}
       ticks: 5
-      label: "\u56DE\u7A33"
+      label: 
+  - name: Hero_JumpEndBare
+    frames:
+    - sprite: {fileID: 21300000, guid: 4eaf08bb8c13846968a71b71122186cb, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 4eaf08bb8c13846968a71b71122186cb, type: 3}
+      - {fileID: 21300000, guid: 8498034d1561544058c2d89dca17cd97, type: 3}
+      - {fileID: 21300000, guid: db9accbaac4c74cf6b233935a13391de, type: 3}
+      - {fileID: 21300000, guid: 38001aa0b86e540f59de8cce0c658ef2, type: 3}
+      ticks: 7
+      label: 
+  - name: Hero_JumpEnd
+    frames:
+    - sprite: {fileID: 21300000, guid: 718ce63d2e4a742368c6218703af3423, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 718ce63d2e4a742368c6218703af3423, type: 3}
+      - {fileID: 21300000, guid: 1f00a98d240f148febd78fdc51dc4365, type: 3}
+      - {fileID: 21300000, guid: 1ac40ce99f6a04b02a20cec1f9e025f1, type: 3}
+      - {fileID: 21300000, guid: 60155f1c9fc5b4de29cfba157e38c6aa, type: 3}
+      ticks: 7
+      label: 
   - name: Hero_Jump
     frames:
     - sprite: {fileID: 21300000, guid: df1812ff4d5a74b4989ed143058eaa84, type: 3}
+      subs:
+      - {fileID: 21300000, guid: df1812ff4d5a74b4989ed143058eaa84, type: 3}
       ticks: 2
-      label: "\u538B\u7F29"
+      label: 
     - sprite: {fileID: 21300000, guid: 6891dcd2842914e3fb1235b01bc744e1, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 6891dcd2842914e3fb1235b01bc744e1, type: 3}
+      - {fileID: 21300000, guid: 879cd2f0f3a654b4ab7a8e44bcaf0497, type: 3}
+      - {fileID: 21300000, guid: 8be13c3ed84b64ec9a161341d4c1713f, type: 3}
+      - {fileID: 21300000, guid: b55fb0b09054342d7a24c2efe31b47ce, type: 3}
       ticks: 7
-      label: "\u8E6C\u8D77"
+      label: 
     - sprite: {fileID: 21300000, guid: a6b0775e6f90b426a89028f104c8569b, type: 3}
+      subs:
+      - {fileID: 21300000, guid: a6b0775e6f90b426a89028f104c8569b, type: 3}
+      - {fileID: 21300000, guid: d9441caba8da443bab0e40872f181deb, type: 3}
+      - {fileID: 21300000, guid: 6a969ff1fb2594264957c9140a6a2312, type: 3}
+      - {fileID: 21300000, guid: 7077076706a0c472baf593fd7516a095, type: 3}
+      - {fileID: 21300000, guid: 14282ae3416a5408abf9cc26d274a57a, type: 3}
       ticks: 10
-      label: "\u4E0A\u5347"
+      label: 
     - sprite: {fileID: 21300000, guid: b3bc1047dbf334439978bbec39cc2e8b, type: 3}
+      subs:
+      - {fileID: 21300000, guid: b3bc1047dbf334439978bbec39cc2e8b, type: 3}
+      - {fileID: 21300000, guid: 1d4a73ed14b7a43f492a78ae65267fff, type: 3}
+      - {fileID: 21300000, guid: fd2beff09c0d942948c71ea49dca2bd2, type: 3}
+      - {fileID: 21300000, guid: dfb56b0d3198d4ca99030e2228c1ae22, type: 3}
       ticks: 8
-      label: "\u9876\u70B9\uFF08\u6EDE\u7A7A\uFF09"
+      label: 
     - sprite: {fileID: 21300000, guid: d81a6e9201f484a5bac5a6de5f7633c1, type: 3}
+      subs:
+      - {fileID: 21300000, guid: d81a6e9201f484a5bac5a6de5f7633c1, type: 3}
+      - {fileID: 21300000, guid: 9f0f548a8cbf844e2b5b5e510d4f0223, type: 3}
+      - {fileID: 21300000, guid: b7ea11825bca64f24a1d175f8fbcb84f, type: 3}
       ticks: 6
-      label: "\u8F6C\u843D"
+      label: 
     - sprite: {fileID: 21300000, guid: 06324a31b49a547508ad051b6854ecd3, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 06324a31b49a547508ad051b6854ecd3, type: 3}
+      - {fileID: 21300000, guid: 4ce530985cfa84b438badbe78622f63b, type: 3}
+      - {fileID: 21300000, guid: 77ca16d90f4c74a66918fc471b1005b5, type: 3}
+      - {fileID: 21300000, guid: d479272ab654d443e8bffc743f6491f7, type: 3}
+      - {fileID: 21300000, guid: a91d420fab095443b81002efc1380ab6, type: 3}
       ticks: 9
-      label: "\u4E0B\u843D"
+      label: 
     - sprite: {fileID: 21300000, guid: f565e7ede2786418f80a6ba2484fd6aa, type: 3}
+      subs:
+      - {fileID: 21300000, guid: f565e7ede2786418f80a6ba2484fd6aa, type: 3}
+      - {fileID: 21300000, guid: d4dc5890ab6414a0691eb2389d756f55, type: 3}
       ticks: 4
-      label: "\u843D\u5730"
+      label: 
     - sprite: {fileID: 21300000, guid: 0a45b09ef564d4fd8867870ce26ec57e, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 0a45b09ef564d4fd8867870ce26ec57e, type: 3}
+      - {fileID: 21300000, guid: 8c0b0352d98b94cc1981e7595be9c21e, type: 3}
+      - {fileID: 21300000, guid: 75543c1b93c9b46df966d00e63f3050e, type: 3}
       ticks: 5
-      label: "\u56DE\u7A33"
+      label: 
   - name: Hero_RunBare
     frames:
     - sprite: {fileID: 21300000, guid: f8e277c47bdca46859c5aaae64480bc1, type: 3}
+      subs:
+      - {fileID: 21300000, guid: f8e277c47bdca46859c5aaae64480bc1, type: 3}
+      - {fileID: 21300000, guid: d1bd335246cb446b8b2a81cdc962ad3b, type: 3}
+      - {fileID: 21300000, guid: 5aba5c95e72924431a332437629c4444, type: 3}
       ticks: 3
-      label: "\u63A5\u89E6"
+      label: 
     - sprite: {fileID: 21300000, guid: af6fde86da16848a881b1df361551929, type: 3}
+      subs:
+      - {fileID: 21300000, guid: af6fde86da16848a881b1df361551929, type: 3}
+      - {fileID: 21300000, guid: 2026ab74234fc49ad9821866149b254d, type: 3}
+      - {fileID: 21300000, guid: 386af5ac7ce694012b65f7f9fbb6cd4f, type: 3}
       ticks: 3
-      label: "\u4E0B\u538B"
+      label: 
     - sprite: {fileID: 21300000, guid: 7db08015115df4c6396bc0d66eead83a, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 7db08015115df4c6396bc0d66eead83a, type: 3}
+      - {fileID: 21300000, guid: 2a4c50337ab5a45cfabbc60c1a3bac8b, type: 3}
+      - {fileID: 21300000, guid: 1a4076deae8c44210af4fa7d4ddad67c, type: 3}
       ticks: 3
-      label: "\u8E6C\u5730"
+      label: 
     - sprite: {fileID: 21300000, guid: 4cb35d35def1a4245874f7df41940e9b, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 4cb35d35def1a4245874f7df41940e9b, type: 3}
+      - {fileID: 21300000, guid: e733bbfc8ce8d4c53b897da297836d56, type: 3}
+      - {fileID: 21300000, guid: 3ea100e325eae429e9c6ad5b784c8fa1, type: 3}
       ticks: 3
-      label: "\u817E\u7A7A"
+      label: 
     - sprite: {fileID: 21300000, guid: 701cb269b59b74e1d829d0cff0e6a49b, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 701cb269b59b74e1d829d0cff0e6a49b, type: 3}
+      - {fileID: 21300000, guid: 3dd0524f731a443f7aa5ac08692c2e68, type: 3}
+      - {fileID: 21300000, guid: 9713c40283aaa427ba87f14bd62fea0b, type: 3}
       ticks: 3
-      label: "\u63A5\u89E6\uFF08\u6362\u811A\uFF09"
+      label: 
     - sprite: {fileID: 21300000, guid: 4de0c41c8fcf04158acfdeb27f241ff2, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 4de0c41c8fcf04158acfdeb27f241ff2, type: 3}
+      - {fileID: 21300000, guid: 12197bf7fca26499ea8f544a6e50c9a8, type: 3}
+      - {fileID: 21300000, guid: 6159b6951d4f14e35ae110febb916d18, type: 3}
       ticks: 3
-      label: "\u4E0B\u538B"
+      label: 
     - sprite: {fileID: 21300000, guid: 6aa7e4cdf988f42a597cc9b535ca6f35, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 6aa7e4cdf988f42a597cc9b535ca6f35, type: 3}
+      - {fileID: 21300000, guid: 2c67a90417a534e329de9dcae4fd6968, type: 3}
+      - {fileID: 21300000, guid: 702aa5778c15545e0b8070675c624089, type: 3}
       ticks: 3
-      label: "\u8E6C\u5730"
+      label: 
     - sprite: {fileID: 21300000, guid: 9c45d023c34194d98829b728d6726443, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 9c45d023c34194d98829b728d6726443, type: 3}
+      - {fileID: 21300000, guid: a5edefb2738e244bf9ad2a5470c0380f, type: 3}
+      - {fileID: 21300000, guid: 4da331ed3bea34646a28fa92728f55f8, type: 3}
       ticks: 3
-      label: "\u817E\u7A7A"
+      label: 
   - name: Hero_Run
     frames:
     - sprite: {fileID: 21300000, guid: 27b87f3deec634cfe8ec0546d9a9c31b, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 27b87f3deec634cfe8ec0546d9a9c31b, type: 3}
+      - {fileID: 21300000, guid: 71c8ee706f72749de8850c83074a267e, type: 3}
+      - {fileID: 21300000, guid: 9123c5dd8e2e74912882f505b8ddca9c, type: 3}
       ticks: 3
-      label: "\u63A5\u89E6"
+      label: 
     - sprite: {fileID: 21300000, guid: fd82f74b3807346fe97f5b3dae69891b, type: 3}
+      subs:
+      - {fileID: 21300000, guid: fd82f74b3807346fe97f5b3dae69891b, type: 3}
+      - {fileID: 21300000, guid: e580e2773e6e142149aeb4f59578e58e, type: 3}
+      - {fileID: 21300000, guid: 957d38792d0eb4af5b4db0b45f3c35b8, type: 3}
       ticks: 3
-      label: "\u4E0B\u538B"
+      label: 
     - sprite: {fileID: 21300000, guid: a493b332d27804b11be114f67140c8e6, type: 3}
+      subs:
+      - {fileID: 21300000, guid: a493b332d27804b11be114f67140c8e6, type: 3}
+      - {fileID: 21300000, guid: a836705262d854cc3943c7580f78e30b, type: 3}
+      - {fileID: 21300000, guid: 5027b9838143449f38d9fd2be3cba1ea, type: 3}
       ticks: 3
-      label: "\u8E6C\u5730"
+      label: 
     - sprite: {fileID: 21300000, guid: be54d345ca5044c02a84a782378f01df, type: 3}
+      subs:
+      - {fileID: 21300000, guid: be54d345ca5044c02a84a782378f01df, type: 3}
+      - {fileID: 21300000, guid: 3c32c46b42bb8428b8800a7e4b6bc320, type: 3}
+      - {fileID: 21300000, guid: fe0112a6bb22a432e978a4d6e48e5ed0, type: 3}
       ticks: 3
-      label: "\u817E\u7A7A"
+      label: 
     - sprite: {fileID: 21300000, guid: 24b1516e6a9f2425dbfefa35059a2cba, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 24b1516e6a9f2425dbfefa35059a2cba, type: 3}
+      - {fileID: 21300000, guid: 6253fa52c861d436face6c089a1d0214, type: 3}
+      - {fileID: 21300000, guid: c32d14a8aeeee45a18bf2b5e001bf828, type: 3}
       ticks: 3
-      label: "\u63A5\u89E6\uFF08\u6362\u811A\uFF09"
+      label: 
     - sprite: {fileID: 21300000, guid: b7d034194dbd3445d9a1f08c67c85650, type: 3}
+      subs:
+      - {fileID: 21300000, guid: b7d034194dbd3445d9a1f08c67c85650, type: 3}
+      - {fileID: 21300000, guid: edcc7a78bbdfb45f492066803df561f2, type: 3}
+      - {fileID: 21300000, guid: 30b377d89521d4b7bbf931fd0ce25305, type: 3}
       ticks: 3
-      label: "\u4E0B\u538B"
+      label: 
     - sprite: {fileID: 21300000, guid: 7906daf2252ab47b4b648a0dfc3648f8, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 7906daf2252ab47b4b648a0dfc3648f8, type: 3}
+      - {fileID: 21300000, guid: 7f59f8ba09fa649418733842a7bbfe97, type: 3}
+      - {fileID: 21300000, guid: 1b9bb5286e67f42a5911014975e94729, type: 3}
       ticks: 3
-      label: "\u8E6C\u5730"
+      label: 
     - sprite: {fileID: 21300000, guid: b40b75deffa9843d8b07f844dc7338fe, type: 3}
+      subs:
+      - {fileID: 21300000, guid: b40b75deffa9843d8b07f844dc7338fe, type: 3}
+      - {fileID: 21300000, guid: f3691be00306c4d7b9bc5bdea67b565a, type: 3}
+      - {fileID: 21300000, guid: 6511a66e91e894e42b5a18f05280dc5b, type: 3}
       ticks: 3
-      label: "\u817E\u7A7A"
+      label: 
   - name: Hero_WakeBare
     frames:
     - sprite: {fileID: 21300000, guid: c1f9be9a7e37b46ef96974b2e43d0379, type: 3}
+      subs:
+      - {fileID: 21300000, guid: c1f9be9a7e37b46ef96974b2e43d0379, type: 3}
+      - {fileID: 21300000, guid: 9ae23f4cff9f94002b3b7f07236deab7, type: 3}
+      - {fileID: 21300000, guid: 39a278bf810e44939b9cd61aa834d4a2, type: 3}
+      - {fileID: 21300000, guid: fe456ccb2581945ab996c1e4374964ff, type: 3}
+      - {fileID: 21300000, guid: 4a0c1b692af6147bdaa4e61c58a130fe, type: 3}
+      - {fileID: 21300000, guid: f6cd0da246ebf42d098d769237b78087, type: 3}
+      - {fileID: 21300000, guid: 4e3b5d57862f64c6b8bdd56aadd6c01c, type: 3}
+      - {fileID: 21300000, guid: 18eeabdc369614c5ebaa02367b402218, type: 3}
+      - {fileID: 21300000, guid: fc1bca374e55b48f699fec2b0fcd252b, type: 3}
+      - {fileID: 21300000, guid: bd73bd8b8e31f45f293f3a8e9d531608, type: 3}
+      - {fileID: 21300000, guid: 05eb5738e81ff4adb9386a1dd112f3ec, type: 3}
       ticks: 22
-      label: "\u8349\u7A3F"
+      label: 
     - sprite: {fileID: 21300000, guid: 4feeeb460323945d5a8e088895437baf, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 4feeeb460323945d5a8e088895437baf, type: 3}
+      - {fileID: 21300000, guid: cf73bc38443b94f40b495aeecf1643f3, type: 3}
+      - {fileID: 21300000, guid: b73dc1b2711a24b0099a4dcd6d0c3674, type: 3}
+      - {fileID: 21300000, guid: eb941778b108b4b02b0eb8bc8cb043a7, type: 3}
+      - {fileID: 21300000, guid: bafdf42ce5ae04083955b38631327329, type: 3}
+      - {fileID: 21300000, guid: a152e1970ffa242f58eb351456f7d2e1, type: 3}
+      - {fileID: 21300000, guid: fce1c43b468a0411c8c50a83d5257bed, type: 3}
       ticks: 14
-      label: "\u7070"
+      label: 
   - name: Hero_Wake
     frames:
     - sprite: {fileID: 21300000, guid: 5ad3f444e744d484bab4821aaed43f56, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 5ad3f444e744d484bab4821aaed43f56, type: 3}
+      - {fileID: 21300000, guid: 51ca5d42959ba45d89a5b415573d49ed, type: 3}
+      - {fileID: 21300000, guid: f3709e1ec102341e19942284ddc8faa5, type: 3}
+      - {fileID: 21300000, guid: 07e11f82b0e634d3599ee52af8898648, type: 3}
+      - {fileID: 21300000, guid: 97a26be5f2fe643fe8ad29cc52a5cd4a, type: 3}
+      - {fileID: 21300000, guid: cb270aaff89b143d8acf1fd1a80f4259, type: 3}
+      - {fileID: 21300000, guid: 9b15c50290c68450a87d4d293534d8fa, type: 3}
+      - {fileID: 21300000, guid: 9153e23ac8ace47198dcb9f7b2c30662, type: 3}
+      - {fileID: 21300000, guid: 371f15be840b54a6488051a28343dd72, type: 3}
+      - {fileID: 21300000, guid: e82dafaa3d0fd4636b39c501306d4b46, type: 3}
+      - {fileID: 21300000, guid: 83029a60d7c234082bcd94f6a1f23552, type: 3}
       ticks: 22
-      label: "\u8349\u7A3F"
+      label: 
     - sprite: {fileID: 21300000, guid: 9b5f6e639f9fa447aa879f7f2ed0f2f0, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 9b5f6e639f9fa447aa879f7f2ed0f2f0, type: 3}
+      - {fileID: 21300000, guid: db133438f4ee6413f97942bebe53e6b9, type: 3}
+      - {fileID: 21300000, guid: 7ff342ba928944e6e961ddf191406809, type: 3}
+      - {fileID: 21300000, guid: 01b19860f178b45b79605b578a5f1626, type: 3}
+      - {fileID: 21300000, guid: 77e33e0ab2cc5477f86c00965357a9ad, type: 3}
+      - {fileID: 21300000, guid: 1a440689a109d48318df47550ffcdb8b, type: 3}
+      - {fileID: 21300000, guid: 5d7b0e74ed66a45f19892a17f3b487da, type: 3}
       ticks: 14
-      label: "\u7070"
+      label: 
+  - name: Hero_WhirlEnd
+    frames:
+    - sprite: {fileID: 21300000, guid: 86ec7edd8b8344cbf8ce0b8931becc69, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 86ec7edd8b8344cbf8ce0b8931becc69, type: 3}
+      - {fileID: 21300000, guid: 35682bbadbcfe44f4a1825d7ef36624c, type: 3}
+      ticks: 2
+      label: 
   - name: Hero_Whirl
     frames:
     - sprite: {fileID: 21300000, guid: afcf3529f407e4edf85b9f5cbfbeb9a9, type: 3}
+      subs:
+      - {fileID: 21300000, guid: afcf3529f407e4edf85b9f5cbfbeb9a9, type: 3}
+      - {fileID: 21300000, guid: 1cbf1097e509241019188e4a34090e6c, type: 3}
+      - {fileID: 21300000, guid: 9a617d757504a43d1a0dfbbef96c2233, type: 3}
       ticks: 3
-      label: "\u538B\u8EAB"
+      label: 
     - sprite: {fileID: 21300000, guid: be321045319f24a9996f73d53125c56f, type: 3}
+      subs:
+      - {fileID: 21300000, guid: be321045319f24a9996f73d53125c56f, type: 3}
+      - {fileID: 21300000, guid: df833b4791173470892241bb9f0eff2a, type: 3}
+      - {fileID: 21300000, guid: 6cf7cee58c83d4a44a3758c4e3e982c3, type: 3}
+      - {fileID: 21300000, guid: f678a2b6c22dc4a95b91f1ff548b798e, type: 3}
       ticks: 4
-      label: "\u65CB\u5165"
+      label: 
     - sprite: {fileID: 21300000, guid: 9af95b4e2212a4969b36d6e6ec001194, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 9af95b4e2212a4969b36d6e6ec001194, type: 3}
+      - {fileID: 21300000, guid: 7a310b1a41e6f45e9a9af5f3149c3c53, type: 3}
+      - {fileID: 21300000, guid: 447520078bea246c88956fc5a1ddc3f4, type: 3}
+      - {fileID: 21300000, guid: 00b5d8b00078547fe92dac8ba61eb186, type: 3}
+      - {fileID: 21300000, guid: 2bdc1d5cb2b5744f3a429dbc5edf0247, type: 3}
       ticks: 5
-      label: "\u65CB\u8F6C"
+      label: 
     - sprite: {fileID: 21300000, guid: b84097f4206d44b62ac225d87cde5650, type: 3}
+      subs:
+      - {fileID: 21300000, guid: b84097f4206d44b62ac225d87cde5650, type: 3}
+      - {fileID: 21300000, guid: 6007b213d789e4aba9a4a72574a50798, type: 3}
+      - {fileID: 21300000, guid: d668021ab46e246b1a404dac79270205, type: 3}
+      - {fileID: 21300000, guid: cd096b3e2be834845b9a164f5d1ea296, type: 3}
+      - {fileID: 21300000, guid: 495537a3d2350423c889f5495319da86, type: 3}
       ticks: 5
-      label: "\u65CB\u51FA"
+      label: 
     - sprite: {fileID: 21300000, guid: 61327addc0cca4219abd6c608b89d394, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 61327addc0cca4219abd6c608b89d394, type: 3}
+      - {fileID: 21300000, guid: abddc989fb3a24fdba9d41458ad9d629, type: 3}
+      - {fileID: 21300000, guid: c0ce8cecaede940ad87ec1041cc974e8, type: 3}
+      - {fileID: 21300000, guid: 0647962b1018b470fa4c5bf0dd92bc9b, type: 3}
+      - {fileID: 21300000, guid: b39f3f7c8669e4bf7912996744011a60, type: 3}
+      - {fileID: 21300000, guid: 6bb480c0ac7804040897daae87c101f8, type: 3}
+      - {fileID: 21300000, guid: 1861c039fb43b4bb4ab9b7f55f13d811, type: 3}
       ticks: 7
-      label: "\u5239\u505C"
+      label: 
     - sprite: {fileID: 21300000, guid: 8473198eb50c14e919428eec4a81ed5a, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 8473198eb50c14e919428eec4a81ed5a, type: 3}
+      - {fileID: 21300000, guid: f870c2ae0e01a4697a6e2d2c4647c12d, type: 3}
+      - {fileID: 21300000, guid: 1bfb226ef41d34158b249cb5cf625503, type: 3}
+      - {fileID: 21300000, guid: 4be9450ada65e47168bb71bf070ae9c3, type: 3}
       ticks: 4
-      label: "\u56DE\u7A33"
+      label: 
+  - name: ShotDrops
+    frames:
+    - sprite: {fileID: 21300000, guid: 5a68c0edf02b04b43b0b0e7752736e02, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 5a68c0edf02b04b43b0b0e7752736e02, type: 3}
+      - {fileID: 21300000, guid: 6e1dc5982b6fc46e98ca8d57d98fc006, type: 3}
+      - {fileID: 21300000, guid: 3daa833d6844c4360bff181972c922bb, type: 3}
+      - {fileID: 21300000, guid: cffdb6fb104684e2993157bb61063aac, type: 3}
+      - {fileID: 21300000, guid: 134525fb0d7944840a03d0828fc955f1, type: 3}
+      - {fileID: 21300000, guid: b8128550f8fb4443e8e6d7c6be6661cb, type: 3}
+      - {fileID: 21300000, guid: 1e9fa9fb666cb44fab39a0832aca8ee6, type: 3}
+      - {fileID: 21300000, guid: 3bb605103c855424eaaf96da6416785b, type: 3}
+      - {fileID: 21300000, guid: 47efbb122164b4e8cb5c0f4f8ab284f2, type: 3}
+      - {fileID: 21300000, guid: bf4687206482649e98b08fc62ce2505d, type: 3}
+      - {fileID: 21300000, guid: b91e9455da9984314b5919dc51b99b9d, type: 3}
+      - {fileID: 21300000, guid: 5c1a11d3c79c24b2db84578ce996c692, type: 3}
+      - {fileID: 21300000, guid: f9fa71eeb08f14d5eb1d4356bd8002f0, type: 3}
+      - {fileID: 21300000, guid: e63293e21226b4f4790c1726c81f25ce, type: 3}
+      ticks: 14
+      label: 
+  - name: Slash_1
+    frames:
+    - sprite: {fileID: 21300000, guid: 16e33cb591b184b799ee9de17cf2df6b, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 16e33cb591b184b799ee9de17cf2df6b, type: 3}
+      - {fileID: 21300000, guid: 58e9bc026225a456eb1b6ef0e3b01e50, type: 3}
+      - {fileID: 21300000, guid: 098196906240e4fa39676b201867aa97, type: 3}
+      - {fileID: 21300000, guid: 309ab8bf5538e4e7180811a13c802bc4, type: 3}
+      - {fileID: 21300000, guid: 8a6ddd6c0be9e44c8be63cec8ea400d2, type: 3}
+      - {fileID: 21300000, guid: 48ab909b0b4bc450ba58925e7b5145ee, type: 3}
+      - {fileID: 21300000, guid: e065799b0267b4ded8dabd40d10f8d8b, type: 3}
+      - {fileID: 21300000, guid: 64a6af72d76484120999e807717dd612, type: 3}
+      ticks: 8
+      label: 
+  - name: Slash_4
+    frames:
+    - sprite: {fileID: 21300000, guid: ae4c4b43064504dc5ad2588817a47b0a, type: 3}
+      subs:
+      - {fileID: 21300000, guid: ae4c4b43064504dc5ad2588817a47b0a, type: 3}
+      - {fileID: 21300000, guid: 919e11f1c978045baac0ea2cc9fb3ca9, type: 3}
+      - {fileID: 21300000, guid: b4a917131719f4e5c880b899acc9136a, type: 3}
+      - {fileID: 21300000, guid: 0f8524545178548e39b85e2eda482fae, type: 3}
+      - {fileID: 21300000, guid: d0ad042530be54b5aaccbbf5af2a8377, type: 3}
+      - {fileID: 21300000, guid: e5eaf004bee5642c5bccc2c0517397d8, type: 3}
+      - {fileID: 21300000, guid: b3daa641b49714ba5a7b127b6d1f5dde, type: 3}
+      - {fileID: 21300000, guid: 6c2f8e74997b34f39b8cababe8c9858a, type: 3}
+      - {fileID: 21300000, guid: dabdc932cdb3242f7bc51e2e78528bfb, type: 3}
+      ticks: 9
+      label: 
+  - name: Slash_8
+    frames:
+    - sprite: {fileID: 21300000, guid: abda9301c643d495db90a7433852fc30, type: 3}
+      subs:
+      - {fileID: 21300000, guid: abda9301c643d495db90a7433852fc30, type: 3}
+      - {fileID: 21300000, guid: f0605c59d452e4e21a265d70be948d69, type: 3}
+      - {fileID: 21300000, guid: 55d5348f742074674a6aa01b131092c2, type: 3}
+      - {fileID: 21300000, guid: 6f4d76c011e58421f91b1861e16c26ad, type: 3}
+      - {fileID: 21300000, guid: 789cb0a3513734bbab60e057374400f7, type: 3}
+      - {fileID: 21300000, guid: 5e542c0c84e5a49498824ad3d4543b82, type: 3}
+      - {fileID: 21300000, guid: 82e3447c9a286441ca63f5f6c5dcaa36, type: 3}
+      - {fileID: 21300000, guid: c962c0e2846d84b3aa7fd34362fe01dd, type: 3}
+      ticks: 8
+      label: 
+  - name: Splash
+    frames:
+    - sprite: {fileID: 21300000, guid: e62da2e7742d04212b21222012122bc1, type: 3}
+      subs:
+      - {fileID: 21300000, guid: e62da2e7742d04212b21222012122bc1, type: 3}
+      - {fileID: 21300000, guid: 07ef7aec2d43a45d799cfefb3de02a75, type: 3}
+      - {fileID: 21300000, guid: 4a9fcb6831820451dbbd2eba825e270d, type: 3}
+      - {fileID: 21300000, guid: 593624b6452954715850251754761d37, type: 3}
+      - {fileID: 21300000, guid: 8a8db355779f34decb1c5ef6c9db0451, type: 3}
+      - {fileID: 21300000, guid: d36f27e11c6564995a723afa9185cbf5, type: 3}
+      - {fileID: 21300000, guid: 208612b318be845939f8c95b7e8d560f, type: 3}
+      - {fileID: 21300000, guid: 152f09b211e964f0fba1ffd5a9432697, type: 3}
+      - {fileID: 21300000, guid: d7ccbe6fb151b471a974c81e2f4dfc3f, type: 3}
+      - {fileID: 21300000, guid: 7d16e5bd4d151446783e88b8aa85ce1e, type: 3}
+      - {fileID: 21300000, guid: 6d9a816ac1f734f0d9432e2f6a910c22, type: 3}
+      - {fileID: 21300000, guid: 5cd07bd85d8c3446c94430f3d25fe539, type: 3}
+      - {fileID: 21300000, guid: d51c1b69e0fe5430c9c5d95918cf9893, type: 3}
+      - {fileID: 21300000, guid: 6058b5524e7fe462f973b95a2f9ddb00, type: 3}
+      - {fileID: 21300000, guid: 8bf6c02fc92c4414991ce7442def86b5, type: 3}
+      - {fileID: 21300000, guid: b4356e9bc6700442487c188fc2e58ff7, type: 3}
+      - {fileID: 21300000, guid: 700a550240acc4db6b98d7745596b83d, type: 3}
+      ticks: 17
+      label: 
+  - name: WhirlB
+    frames:
+    - sprite: {fileID: 21300000, guid: 4bf082ee0dc7a4957869f315f21b75cc, type: 3}
+      subs:
+      - {fileID: 21300000, guid: 4bf082ee0dc7a4957869f315f21b75cc, type: 3}
+      - {fileID: 21300000, guid: cbc7270ea27384cbeac1a6e50d05c107, type: 3}
+      - {fileID: 21300000, guid: c48c0c33313b0476e99dbb9f4855d683, type: 3}
+      - {fileID: 21300000, guid: b2283111d27cb473bad4263142f72082, type: 3}
+      - {fileID: 21300000, guid: 98427bb7fc09f40da987c984d0f73c81, type: 3}
+      - {fileID: 21300000, guid: f5aa84f524d854220970be48f4879389, type: 3}
+      - {fileID: 21300000, guid: cb0d0a4e73d994b6d916b13be10b8075, type: 3}
+      - {fileID: 21300000, guid: bee9931b26d5940cb9bc3c7d61774284, type: 3}
+      - {fileID: 21300000, guid: 9fc6164959c1c42238508f3a5fd0c028, type: 3}
+      - {fileID: 21300000, guid: 52dfc94218cf04576bf1007949f45314, type: 3}
+      - {fileID: 21300000, guid: 4f03383ac751749e49b4b419d8ab745d, type: 3}
+      - {fileID: 21300000, guid: 73dc1e16cf4b94d949f6f2340d9627bb, type: 3}
+      - {fileID: 21300000, guid: de86ab7ddf34c4c318c54e51bdcfbbdf, type: 3}
+      - {fileID: 21300000, guid: 7aea2f773515c47f5a32c9d6d90bca87, type: 3}
+      - {fileID: 21300000, guid: 7955c395d201e45f989588072a2c36c4, type: 3}
+      - {fileID: 21300000, guid: 9fe3197ae95fb4b3fb838151eb973734, type: 3}
+      - {fileID: 21300000, guid: 07b230d3885d7434c9791d8f1491cccd, type: 3}
+      - {fileID: 21300000, guid: 571fe36aec5854b09a13f50c26610301, type: 3}
+      - {fileID: 21300000, guid: 752a78454af0d40de92047b3d613f8c6, type: 3}
+      - {fileID: 21300000, guid: f63f22eb73dcd4f93ae824287efa8593, type: 3}
+      - {fileID: 21300000, guid: 515254952033b4f38b20dd13b3243ac7, type: 3}
+      - {fileID: 21300000, guid: 813e0271ae0da4b6584a1033fecf9cff, type: 3}
+      ticks: 22
+      label: 
+  - name: WhirlF
+    frames:
+    - sprite: {fileID: 21300000, guid: f24eecc90b9504c89a406416ba370617, type: 3}
+      subs:
+      - {fileID: 21300000, guid: f24eecc90b9504c89a406416ba370617, type: 3}
+      - {fileID: 21300000, guid: b4f87795296c648eca48f05a0ba4af9f, type: 3}
+      - {fileID: 21300000, guid: f661a6e838e574a63bac18d5a955617f, type: 3}
+      - {fileID: 21300000, guid: fbd27e91a2af84864a3c854f553cb4da, type: 3}
+      - {fileID: 21300000, guid: 4586b4b00fbc84fedaefe0270dc725f8, type: 3}
+      - {fileID: 21300000, guid: 46549d860cc05480685fac76aae9a46c, type: 3}
+      - {fileID: 21300000, guid: ea35cd2d3da384aa586bc7eb9189c5d6, type: 3}
+      - {fileID: 21300000, guid: ec42a648091c04d55824cef6fb21b995, type: 3}
+      - {fileID: 21300000, guid: f970e1b84666e491c829dc0c8fab495b, type: 3}
+      - {fileID: 21300000, guid: 75da767dfbc18486591386aa2d10ad8a, type: 3}
+      - {fileID: 21300000, guid: 586052827bdf94dddbf1673c39550924, type: 3}
+      - {fileID: 21300000, guid: de48f5ef353f34b5cbadaa3ae7ebed4c, type: 3}
+      - {fileID: 21300000, guid: eb4d90357d6154c8583e3da242ba6d83, type: 3}
+      - {fileID: 21300000, guid: 442b7535fdecd4f5bad8aae69a8594a6, type: 3}
+      - {fileID: 21300000, guid: 0db3d5bab70504957aa138da254067cc, type: 3}
+      - {fileID: 21300000, guid: 7e0f08d7fa27d4faab2d868bab78aa0e, type: 3}
+      - {fileID: 21300000, guid: ee34f8bb8423b494985841f0089e79e2, type: 3}
+      - {fileID: 21300000, guid: f1f3b48336c894008bd4da841863c721, type: 3}
+      - {fileID: 21300000, guid: ddf7b154026c64de18480d07e33d064f, type: 3}
+      - {fileID: 21300000, guid: 414a964dffc93402db3b25d22a328a13, type: 3}
+      - {fileID: 21300000, guid: 66f301ece63ba45ce816ec16dccd386e, type: 3}
+      - {fileID: 21300000, guid: 549dab280c6834028a94ef77944d979b, type: 3}
+      ticks: 22
+      label: 
   sprites:
   - {fileID: 21300000, guid: 3e8677c1b142f41fb85b0dcb8e7e8cd3, type: 3}
   - {fileID: 21300000, guid: f054933c26b044806babc56030e39cef, type: 3}
@@ -297,8 +1024,6 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 8ff91445b99234042aa23deddcf8bc4f, type: 3}
   - {fileID: 21300000, guid: 710f6f8db022f45c89da0583cec63091, type: 3}
   - {fileID: 21300000, guid: f383767916e3d4fe9b9787a748755333, type: 3}
-  - {fileID: 21300000, guid: 90d1e93b9f057475991cbe19ddaefe8c, type: 3}
-  - {fileID: 21300000, guid: a261ae84ff297489c8a912efcb2d4170, type: 3}
   - {fileID: 21300000, guid: c4d414ac92f7245088b1f5c74993aca9, type: 3}
   - {fileID: 21300000, guid: 9781387eb7b904006a2ab851bd9d2f70, type: 3}
   - {fileID: 21300000, guid: bcf4ef5885f874ee0969d8f16c67f387, type: 3}
@@ -327,12 +1052,6 @@ MonoBehaviour:
   - {fileID: 21300000, guid: f052f2406cdfc4a4ca7016924184ccaf, type: 3}
   - {fileID: 21300000, guid: aba60457515cc4d49ae8c43447744943, type: 3}
   - {fileID: 21300000, guid: 16722d859e988417d846dbdafacf78de, type: 3}
-  - {fileID: 21300000, guid: 0c2ca307bb7dc4d8ca38520834008074, type: 3}
-  - {fileID: 21300000, guid: 94dc4285ae69f40ed90baf631ca91819, type: 3}
-  - {fileID: 21300000, guid: b4a8412cbdfb14d35994e52f55abb785, type: 3}
-  - {fileID: 21300000, guid: 97d0d0bae5cb04263b7bd390c2616080, type: 3}
-  - {fileID: 21300000, guid: eb4d943599e664568a40c2fe27388f70, type: 3}
-  - {fileID: 21300000, guid: ba592a05d26a54a9fabfb9c4ad03f5fa, type: 3}
   - {fileID: 21300000, guid: f069ae5a1692741478b23f36adedf451, type: 3}
   - {fileID: 21300000, guid: f48c23a34da244e84b35208cece0bbe6, type: 3}
   - {fileID: 21300000, guid: 04d13c0f8b2d344428b17385829ea1ba, type: 3}
@@ -343,16 +1062,6 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 714a8094fb4f04e0f98fb4087b6173f7, type: 3}
   - {fileID: 21300000, guid: 1f685837d1f634968a082249d7ab30c5, type: 3}
   - {fileID: 21300000, guid: 62608dbde9f9a43e597e8f5b687ae1f5, type: 3}
-  - {fileID: 21300000, guid: f0d3ed3d459bb457384fc28f7dd536fe, type: 3}
-  - {fileID: 21300000, guid: 64070bcf4c4354041b494eb3cc4b02b9, type: 3}
-  - {fileID: 21300000, guid: 45d3555b2f081446f82d24eb44ad6e6d, type: 3}
-  - {fileID: 21300000, guid: c83a84a34f0b04e7da2dbd75af366aa1, type: 3}
-  - {fileID: 21300000, guid: 64df019bf703440ababaf7b9d8c7095c, type: 3}
-  - {fileID: 21300000, guid: aa56336c090ab4f46bdffa833e201aa1, type: 3}
-  - {fileID: 21300000, guid: d4680866adb6f415bbde42f3fc8f7801, type: 3}
-  - {fileID: 21300000, guid: c024312cdd8f5476ca1f31786dfd998c, type: 3}
-  - {fileID: 21300000, guid: 96b0cdf0210cc49b59019063d7e1af7b, type: 3}
-  - {fileID: 21300000, guid: 50c4c0ee1994c487faa9aa2552fac9b7, type: 3}
   - {fileID: 21300000, guid: 03c5f9a087eb2428191df70095ca2c22, type: 3}
   actor: {fileID: 2100000, guid: c3b7d778c4e844e638af3cafaae84493, type: 2}
   glow: {fileID: 2100000, guid: 47aba9ae82635499b8e6b014832540f8, type: 2}

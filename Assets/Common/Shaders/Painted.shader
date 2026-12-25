@@ -11,7 +11,8 @@ Shader "ArtGame/Painted"
         [Toggle(_FLOW)] _Flow ("笔触流动", Float) = 0
         _FlowTex ("方向场", 2D) = "grey" {}
         _FlowAmount ("流动距离 (UV)", Vector) = (0.010, 0.020, 0, 0)
-        _FlowPeriod ("流动周期 (秒)", Float) = 3.2
+        [Toggle] _Late ("远处的灯光：比颜色边缘晚半秒亮", Float) = 0
+        _FlowPeriod ("流动周期 (秒)", Float) = 2.0
     }
     SubShader
     {
@@ -28,9 +29,9 @@ Shader "ArtGame/Painted"
             #define MAX_REVEAL 24
             sampler2D _MainTex, _FlowTex, _RevealNoise;
             fixed4 _Color, _FogColor;
-            float _Fog, _FlowPeriod, _Fade;
+            float _Fog, _FlowPeriod, _Fade, _Late;
             float4 _FlowAmount;
-            float4 _Reveal[MAX_REVEAL];   // xy 圆心，z 半径（世界单位）
+            float4 _Reveal[MAX_REVEAL];   // xy 圆心，z 半径（世界单位），w 主线星半秒前的半径
             float4 _RevealClip[MAX_REVEAL]; // 只在这个矩形内恢复（x0,y0,x1,y1）
             int _RevealCount;
             float _FlowEnabled;
@@ -41,13 +42,13 @@ Shader "ArtGame/Painted"
                 v2f o; o.pos = UnityObjectToClipPos(v.vertex); o.uv = v.uv; o.color = v.color * _Color;
                 o.world = mul(unity_ObjectToWorld, v.vertex).xy; return o;
             }
-            float revealed (float2 w)
+            float revealed (float2 w, float late)
             {
                 float n = (tex2Dlod(_RevealNoise, float4(w / 8.0, 0, 0)).r - 0.5) * 2.2;
                 float m = 0;
                 for (int i = 0; i < _RevealCount; i++)
                 {
-                    float r = _Reveal[i].z;
+                    float r = lerp(_Reveal[i].z, _Reveal[i].w, late);
                     float d = r - distance(w, _Reveal[i].xy) + n * saturate(r * 0.5);
                     float4 q = _RevealClip[i]; d = min(d, min(min(w.x - q.x, q.z - w.x), min(w.y - q.y, q.w - w.y)) + n);
                     m = max(m, saturate(d / 0.10) * step(0.01, r));
@@ -56,7 +57,7 @@ Shader "ArtGame/Painted"
             }
             fixed4 frag (v2f i) : SV_Target
             {
-                float k = revealed(i.world);
+                float k = revealed(i.world, _Late);
                 fixed4 c;
                 #ifdef _FLOW
                     // 两相位交替的流动贴图；时间按每秒 8 格跳动，像逐帧重画
@@ -73,9 +74,9 @@ Shader "ArtGame/Painted"
                 #endif
                 c *= i.color;
                 c.rgb = lerp(c.rgb, _FogColor.rgb, _Fog);
-                float L = dot(c.rgb, float3(0.30, 0.59, 0.11));
-                float3 grey = (0.149 + L * 0.62) * float3(0.93, 0.99, 1.10);
-                c.rgb = lerp(grey, c.rgb, k); c.a *= _Fade;
+                float L = dot(c.rgb, float3(0.30, 0.50, 0.20));
+                float3 grey = saturate((0.125 + L * 0.82) * float3(0.90, 1.00, 1.17));      // 与 概念图/场景背景/kit.py 的 gray() 一致
+                c.rgb = lerp(grey, c.rgb, k); c.a *= _Fade * lerp(1, k, _Late);
                 return c;
             }
             ENDCG

@@ -37,6 +37,7 @@ Material:
     - _Flow: 0
     - _FlowPeriod: 3.2
     - _Fog: 0.2
+    - _Late: 0
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _FlowAmount: {r: 0.01, g: 0.02, b: 0, a: 0}

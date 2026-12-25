@@ -14,18 +14,14 @@ namespace ArtGame
             var r = g.AddComponent<SpriteRenderer>(); r.sprite = s; r.sortingOrder = order; r.sharedMaterial = m; return r;
         }
 
-        /// <summary>挥击弧：先浓后淡，跟着主角走。</summary>
-        public static void Slash(Player p, string name)
+        /// <summary>按片段逐帧播放一次的颜料。stay 为空时一直跟着 follow；stay 为真时留在原地。</summary>
+        public static ClipFx Play(ClipLibrary lib, string clip, Vector2 p, int dir, int order, Entity follow = null, System.Func<bool> stay = null, int hold = 0, int fade = 0)
         {
-            var r = Make(name, Lib.Sprite(name + "_0"), p.pos, 15, Lib.actor); r.flipX = p.Facing < 0;
-            var f = r.gameObject.AddComponent<FadeSprite>(); f.follow = p; f.offset = Vector2.zero; f.second = Lib.Sprite(name + "_1"); f.switchAt = 5; f.life = 12; f.r = r;
+            var c = lib.Clip(clip); var r = Make(clip, c.At(0), p, order, Lib.actor); r.flipX = dir < 0;
+            var f = r.gameObject.AddComponent<ClipFx>(); f.r = r; f.clip = c; f.length = c.Length; f.follow = follow; f.stay = stay; f.hold = hold; f.fade = fade; return f;
         }
-
-        public static void Afterimage(SpriteRenderer src)
-        {
-            var r = Make("Afterimage", src.sprite, Game.I.player.pos, 9, Lib.actor); r.flipX = src.flipX;
-            var f = r.gameObject.AddComponent<FadeSprite>(); f.life = 12; f.switchAt = 99; f.r = r; f.startAlpha = .45f; f.tint = new Color(.55f, .78f, 1f);
-        }
+        /// <summary>跟着主角的笔触：挥笔、甩笔、冲刺拖尾。</summary>
+        public static ClipFx Stroke(Player p, string clip, int order = 15, System.Func<bool> stay = null) => Play(Lib, clip, p.pos, p.Facing, order, p, stay);
 
         /// <summary>颜料飞溅。yellow 为假时不用黄色（黄色留给敌人的攻击预兆）。</summary>
         public static void Burst(Vector2 p, int n, float power, bool yellow = true)
@@ -41,22 +37,21 @@ namespace ArtGame
         }
     }
 
-    public class FadeSprite : Entity
+    public class ClipFx : Entity
     {
-        public SpriteRenderer r; public Sprite second; public int switchAt = 5, life = 12; public Entity follow; public Vector2 offset; public float startAlpha = 1; public Color tint = Color.white;
+        public SpriteRenderer r; public Clip clip; public Entity follow; public System.Func<bool> stay; public int length, hold, fade;
         int t;
         public override void Tick()
         {
-            if (follow) pos = follow.pos + offset;
-            t++;
-            if (t == switchAt && second) r.sprite = second;
-            if (t >= life) { Destroy(gameObject); gameObject.SetActive(false); }
+            if (follow && stay != null && stay()) follow = null;
+            if (follow) pos = follow.pos;
+            if (++t < length) { r.sprite = clip.At(t); return; }
+            if (t >= length + hold + fade) { Destroy(gameObject); gameObject.SetActive(false); }
         }
         public override void Sync(float a)
         {
-            base.Sync(a);
-            float k = second ? Mathf.Clamp01((life - t) / (float)(life - switchAt)) : 1 - t / (float)life;
-            var c = tint; c.a = startAlpha * k; r.color = c;
+            if (follow) { prev = follow.prev; pos = follow.pos; }      // 和主角用同一段位移插值，不会前后错开
+            base.Sync(a); if (fade > 0) r.color = new Color(1, 1, 1, Mathf.Clamp01((length + hold + fade - t) / (float)fade));
         }
     }
 
@@ -74,12 +69,12 @@ namespace ArtGame
             float g = vel.y < 0 ? Mover.GroundBelow(pos.x, pos.y) : float.NegativeInfinity;
             if (next.y <= g + .02f)
             {
-                rest = true; pos = prev = new Vector2(next.x, g + .02f); r.sprite = Game.I.lib.Sprite("Splat_" + kind); r.sortingOrder = -10; r.transform.localScale = new Vector3(scale, scale, 1);
+                rest = true; pos = prev = new Vector2(next.x, g + .02f); transform.rotation = Quaternion.identity; r.sprite = Game.I.lib.Sprite("Splat_" + kind); r.sortingOrder = -10; r.transform.localScale = new Vector3(scale, scale, 1);
                 resting.Enqueue(this);
                 while (resting.Count > MaxResting) { var o = resting.Dequeue(); if (o) Destroy(o.gameObject); }
                 return;
             }
-            pos = next;
+            pos = next; transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(vel.y, vel.x) * Mathf.Rad2Deg);      // 尾巴拖在飞来的方向
             if (++t > 240) { Destroy(gameObject); gameObject.SetActive(false); }
         }
     }
@@ -91,7 +86,7 @@ namespace ArtGame
         int dir; float flown; SpriteRenderer r;
         public static void Spawn(Vector2 p, int dir)
         {
-            var r = Fx.Make("Shot", Game.I.lib.Sprite("Shot"), p, 16, Game.I.lib.actor); r.flipX = dir < 0; r.transform.localScale = Vector3.one * 1.15f;
+            var r = Fx.Make("Shot", Game.I.lib.Sprite("Shot"), p, 16, Game.I.lib.actor); r.flipX = dir < 0;
             var s = r.gameObject.AddComponent<Shot>(); s.dir = dir; s.r = r;
         }
         public override void Tick()
@@ -102,8 +97,9 @@ namespace ArtGame
                 if (All[i] is IHittable h && h.HitRect.Overlaps(box) && h.TakeHit(Damage, dir, HitKind.Shot)) { Game.I.HitStop(3); End(); return; }
             foreach (var s in Solid.All) if (!s.oneWay && s.Rect.Overlaps(box)) { End(); return; }
             foreach (var g in HeightGround.All) if (g.Contains(pos.x) && pos.y < g.At(pos.x) && pos.y > g.At(pos.x) - 2f) { End(); return; }
-            if (flown >= Range) End();
+            if (flown >= Range) { Sfx.PlayAt("Splat", pos, .6f); Fx.Play(Game.I.lib, "ShotDrops", pos, dir, 16); Remove(); }
         }
-        void End() { Sfx.PlayAt("Splat", pos); Fx.Burst(pos, 8, .7f); Destroy(gameObject); gameObject.SetActive(false); }
+        void End() { Sfx.PlayAt("Splat", pos); Fx.Burst(pos, 8, .7f, false); Remove(); }
+        void Remove() { Destroy(gameObject); gameObject.SetActive(false); }
     }
 }
