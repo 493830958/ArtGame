@@ -179,7 +179,7 @@ namespace ArtGame.StarryNight.Tests
         }
         protected IEnumerator Finish()
         {
-            Assert.IsTrue(Drive(() => dir.ending.Current != Ending.State.Ready && dir.ending.Current != Ending.State.Idle, 60 * 20, () => new InputFrame { x = p.pos.x > -48 ? -1 : 1 }), "走到树下应当开始收笔；" + Where); Run(75); yield return Shot("07_fade"); Run(150); yield return Shot("07_zoom"); int want = dir.MainStars + HiddenStar.Collected;
+            Assert.IsTrue(Drive(() => dir.ending.Current == Ending.State.Walk, 60 * 20, () => new InputFrame { x = p.pos.x > -48 ? -1 : 1 }), "走到树下应当开始收笔；" + Where); Assert.IsTrue(Until(() => dir.ending.gift.Given, 500, () => new InputFrame { x = 1, jump = true, attack = true }), "丝柏应当递出小漩涡"); yield return Shot("07_gift"); Assert.IsTrue(Until(() => dir.ending.Current == Ending.State.Zoom, 200, () => default)); Run(75); yield return Shot("07_fade"); Run(150); yield return Shot("07_zoom"); int want = dir.MainStars + HiddenStar.Collected;
             Assert.IsTrue(Until(() => dir.ending.Current == Ending.State.Flow, 1100, () => default)); Run(20); yield return Shot("07_painting"); Assert.AreEqual(want, dir.ending.Lit, "点亮了几颗星，画里就亮几颗"); Assert.AreEqual(want == 11, dir.ending.Flowing); Assert.IsTrue(Until(() => dir.ending.Done, 1200, () => default)); Run(90); yield return Shot("07_frame"); Assert.IsTrue(g.allowRestart); Assert.IsTrue(dir.music.IsOn(1)); Assert.IsFalse(dir.music.IsOn(0) || dir.music.IsOn(4));
         }
     }

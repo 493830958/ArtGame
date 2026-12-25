@@ -85,6 +85,12 @@ python3 Tools/ArtExport/export_cypress.py
 
 导出⑥丝柏的场景和 Boss 部件，约 50 秒。树身、手臂和气流怎么动由 `CypressView.cs` 实时算，公式和 `概念图/丝柏标准/tree.py` 一致；招式、时长和判定在 `Cypress.cs`。
 
-`export_art.py` 是旧版细线条素材的脚本，⑦收笔、界面和木箱还在用它导出的图。**不要整个重跑**，会用旧图盖掉已经换好的素材。
+```bash
+python3 Tools/ArtExport/export_finale.py
+```
+
+导出⑦收笔的整幅画、十一颗星、画框，以及“丝柏递出小漩涡”的主角动作，约 100 秒。递漩涡的时间点在 `Gift.cs`，照 `概念图/丝柏标准/gift.py`；化成画、拉远和点亮星星在 `Ending.cs`。
+
+`export_art.py` 是旧版细线条素材的脚本，界面、作品名和木箱还在用它导出的图。**不要整个重跑**，会用旧图盖掉已经换好的素材。
 
 之后在 Unity 里执行菜单“ArtGame / 重建公共素材库”和“ArtGame / 01 星月夜 / 重建素材库”。

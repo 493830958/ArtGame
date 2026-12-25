@@ -34,6 +34,10 @@ namespace ArtGame.StarryNight
         // 定稿里爪子往外挪了一点，免得被树身挡住；只改画面
         static readonly Dictionary<string, float[]> ArmArt = new Dictionary<string, float[]> { ["收臂"] = new[] { .4f, 3.6f, 1.8f, 4.8f, 3.3f, 4.6f, 4f, 3.3f, 3.5f, 2f }, ["蓄满"] = new[] { .4f, 3.6f, 1.9f, 4.6f, 3.5f, 4.2f, 4f, 2.9f, 3.35f, 1.6f } };
 
+        // 递出小漩涡时的四个枝条姿势，照 gift.py：藏在树身后、举高接住、垂下来、松开
+        static readonly float[] Hide = { .4f, 4f, 1.1f, 4.3f, 1.5f, 3.7f, 1.6f, 3f, 1.4f, 2.4f }, Up = { .4f, 4.2f, 1.5f, 5.05f, 2.45f, 4.95f, 2.85f, 4.35f, 2.75f, 3.72f }, Low = { .4f, 4.2f, 1.5f, 4.95f, 2.65f, 4.55f, 3.22f, 3.45f, 3.24f, 2.42f }, Loose = { .4f, 4.2f, 1.5f, 5f, 2.65f, 4.75f, 3.3f, 3.95f, 3.55f, 3.1f }, Tuck = { -.3f, 3.9f, -.35f, 3.5f, -.3f, 3.1f, -.3f, 2.7f };
+        int giveT = -1;
+
         void Awake() { poses = BossPose.Load(poseData); now = poses["呼吸 · 一"].Copy(); from = now.Copy(); to = poses["呼吸 · 一"]; aR = (float[])now.R.Clone(); aL = (float[])now.L.Clone(); fR = (float[])aR.Clone(); fL = (float[])aL.Clone(); tR = to.R; tL = to.L; Hp = maxHp; }
         void Start() { foreach (var p in parts) p.boss = this; SetWalls(false); updraft.on = suck.on = false; bar.SetActive(false); Draw(); }
         void SetWalls(bool on) { foreach (var w in walls) w.gameObject.SetActive(on); }
@@ -46,7 +50,7 @@ namespace ArtGame.StarryNight
         // ---------------------------------------------------------------- 推进
         public override void Tick()
         {
-            t++; if (hitT > 0) hitT--; if (mixT < mixN) mixT++; now.Mix(from, to, mixT / (float)mixN); BossPose.Swing(fR, tR, mixT / (float)mixN, 1, aR); BossPose.Swing(fL, tL, mixT / (float)mixN, -1, aL); ph += phaseSpeed;
+            t++; if (hitT > 0) hitT--; if (mixT < mixN) mixT++; now.Mix(from, to, mixT / (float)mixN); BossPose.Swing(fR, tR, mixT / (float)mixN, 1, aR); BossPose.Swing(fL, tL, mixT / (float)mixN, -1, aL); ph += phaseSpeed; if (giveT >= 0) Giving();
             sideK = Mathf.MoveTowards(sideK, side, 1 / 12f); view.Step(now, calm, Current == State.Fighting, updraft.on, suck.on);
             var p = Game.I.player;
             switch (Current)
@@ -184,6 +188,23 @@ namespace ArtGame.StarryNight
             if (Current != State.Fighting) return;
             seq.Clear(); Clear(); updraft.on = suck.on = false; Exposed = CoreOpen = wantOpen = false; SetWalls(false); Game.I.cam.Unlock(); bar.SetActive(false); Hp = maxHp; Phase = 1; side = 1; t = 0; phaseSpeed = .075f; Move = ""; trunk.gameObject.SetActive(true); Pose("呼吸 · 一", 1); Current = State.Waiting; onReset?.Invoke();
         }
+
+        // ---------------------------------------------------------------- 结尾：递出小漩涡
+        /// <summary>转到主角站的右边。</summary>
+        public void FaceRight() { side = 1; }
+        /// <summary>主角站定以后每帧调用一次，t 从 0 数到 300。</summary>
+        public void Give(int t)
+        {
+            giveT = t; if (t == 0) { phaseSpeed = .035f; Reach(Hide, 0, 1); Hide.CopyTo(aR, 0); Hide.CopyTo(fR, 0); Tuck.CopyTo(aL, 0); Tuck.CopyTo(fL, 0); }
+            if (t == 56) Reach(Up, .60f, 46); if (t == 122) Reach(Low, .62f, 56); if (t == 202) Reach(Loose, .60f, 24); if (t == 228) Reach(Hide, .05f, 64);
+        }
+        void Reach(float[] arm, float aw, int trans) { Pose("安静的丝柏", trans); to = to.Copy(); to.aw = aw; tR = arm; tL = Tuck; }
+        static float Sm(float t, float a, float b) => Mathf.SmoothStep(0, 1, (t - a) / (b - a));
+        void Giving() { now.amp = .6f + .5f * Sm(giveT, 10, 40) * (1 - Sm(giveT, 60, 100)); now.lean = .02f + .05f * Sm(giveT, 122, 186) * (1 - Sm(giveT, 202, 300)); }
+        /// <summary>树心的位置，跟着树身摆。</summary>
+        public Vector2 Heart { get { float y = 1.95f * 1.35f, v = y / 7.4f; return pos + new Vector2(.10f * now.w / 5.2f + now.lean * now.h * Mathf.Pow(v, 1.7f) + .26f * now.amp * v * Mathf.Sin(5 * v - ph), v * now.h); } }
+        /// <summary>爪心：和 CypressView 里枝条末端的摆动一致。</summary>
+        public Vector2 Claw { get { int n = aR.Length; var p = new Vector2(aR[n - 2], aR[n - 1]); var d = (p - new Vector2(aR[n - 4], aR[n - 3])).normalized; float f = Mathf.Clamp01((p.y - .4f) / .8f); return pos + p - d * .02f + f * new Vector2(.12f * Mathf.Sin(ph * 1.1f + 2.4f), .13f * Mathf.Cos(ph * .9f + 2)); } }
 
         /// <summary>测试用：把血量压到某个值，看阶段切换。</summary>
         public void DebugHp(int hp) { Hp = hp + 1; lastHit = -99; Damage(BossPart.Kind.Trunk, 1, HitKind.Melee); }

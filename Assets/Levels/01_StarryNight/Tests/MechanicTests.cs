@@ -174,7 +174,7 @@ namespace ArtGame.StarryNight.Tests
         [UnityTest] public IEnumerator 十一颗星全亮_整幅画流动()
         {
             Ready(true); foreach (var s in Object.FindObjectsByType<MainStar>(FindObjectsSortMode.None)) if (s != Boss.star) s.Light(); HiddenStar.Collected = 6; Put(-33); int n = 0; while (Boss.Current != Cypress.State.Fighting && n++ < 300) Run(1, -1); Boss.DebugHp(0); Run(500);
-            Until(() => dir.ending.Current == Ending.State.Flow, 1500, () => new InputFrame { x = p.pos.x > -50 ? -1 : 0 }); Assert.AreEqual(11, dir.ending.Lit); Assert.IsTrue(dir.ending.Flowing); Run(30); yield return Shot("t_all_stars"); Assert.IsTrue(Until(() => dir.ending.Done, 1200, () => default));
+            Assert.IsTrue(Until(() => dir.ending.Current == Ending.State.Flow, 2200, () => new InputFrame { x = p.pos.x > -50 ? -1 : 0 })); Assert.AreEqual(11, dir.ending.Lit); Assert.IsTrue(dir.ending.Flowing); Run(60); Assert.Greater(Mathf.Abs(Mathf.DeltaAngle(0, dir.ending.swirls[0].transform.eulerAngles.z)), 5, "全亮后漩涡应当转起来"); yield return Shot("t_all_stars"); Assert.IsTrue(Until(() => dir.ending.Done, 1200, () => default));
         }
     }
 }

@@ -6,7 +6,7 @@ namespace ArtGame
     /// <summary>主角。数值来自《第一关-星月夜-关卡方案.md》第 6 节；时长以 1/60 秒为单位。</summary>
     public class Player : Entity
     {
-        public enum State { Wake, Normal, Attack, Dash, Cast, Hurt, Down, Whirl, Ride }
+        public enum State { Wake, Normal, Attack, Dash, Cast, Hurt, Down, Whirl, Ride, Act }
 
         [Header("移动")]
         public float runSpeed = 7f;
@@ -51,7 +51,7 @@ namespace ArtGame
         /// <summary>挥出第一笔时触发。</summary>
         public System.Action onFirstStroke;
         public Rect HurtRect => new Rect(pos.x - .28f, pos.y + .05f, .56f, 1.4f);
-        public bool Invincible => safe > 0 || Current == State.Down || Current == State.Wake || (Current == State.Dash && t < dashSafeTicks) || Whirling;
+        public bool Invincible => safe > 0 || Current == State.Down || Current == State.Wake || Current == State.Act || (Current == State.Dash && t < dashSafeTicks) || Whirling;
 
         ClipLibrary lib;
         SpriteAnim anim;
@@ -83,12 +83,17 @@ namespace ArtGame
         public void LearnWhirl() { HasWhirl = true; FillPaint(maxPaint); }
         public void FillPaint(int to) { if (Paint < to) { Paint = Mathf.Min(maxPaint, to); Game.I.hud.PulsePaint(); } }
         public void Heal(int n) { Hp = Mathf.Min(maxHp, Hp + n); Game.I.hud.PulseHp(); }
+        /// <summary>过场开始：不再接受操作，位置、朝向和动作都由剧情用 Act 逐帧给出。</summary>
+        public void BeginAct() { Enter(State.Act); vel = Vector2.zero; flingX = 0; jumping = false; safe = 0; jumpBuf = atkBuf = dashBuf = castBuf = whirlBuf = 0; }
+        /// <summary>过场里的一帧：站在哪里、朝哪边、整段动作放到第几帧。</summary>
+        public void Act(Vector2 at, int facing, Clip c, float time) { pos = at; Facing = facing; anim.HoldAt(c, 0, time); }
         /// <summary>被弹开：向后退一小段，不受伤。</summary>
         public void Knock(float d) { Mover.Move(ref pos, size, new Vector2(d, 0)); }
 
         // ---------------------------------------------------------------- 输入缓冲
         public void ReadInput(InputFrame f)
         {
+            if (Current == State.Act) { inp = default; return; }
             inp = f;
             if (f.jump) jumpBuf = jumpBufferTicks + 1;
             if (Bare) return;
@@ -326,7 +331,7 @@ namespace ArtGame
         // ---------------------------------------------------------------- 乘气流
         void TryCatch()
         {
-            if (Grounded || Current == State.Down || Current == State.Wake || Current == State.Hurt) return;
+            if (Grounded || Current == State.Act || Current == State.Down || Current == State.Wake || Current == State.Hurt) return;
             var c = pos + Vector2.up * .75f;
             foreach (var st in Stream.All)
             {

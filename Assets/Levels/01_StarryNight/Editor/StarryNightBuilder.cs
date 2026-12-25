@@ -312,9 +312,13 @@ namespace ArtGame.StarryNight.EditorTools
         // ---- ⑦ 收笔
         static void Finale(StarryDirector dir)
         {
-            var c = new Vector2(-59.1f + 15.36f, -1.11f + 12.352f); var e = New<Ending>(null, "⑦ 收笔", c); dir.ending = e; e.boss = dir.boss; e.music = dir.music; e.center = c; var T = e.transform;
-            e.wall = Child(T, "墙", Spr("White"), Vector2.zero, 60, lib.actor, 200); e.pano = Child(T, "全景画", Spr("Pano"), Vector2.zero, 61, panoMat); e.stars = Enumerable.Range(0, 11).Select(i => Child(T, "画里的星" + i, Spr("PanoStar_" + i.ToString("00")), Vector2.zero, 62, lib.actor)).ToArray();
-            e.frame = Child(T, "画框", Spr("Pano_Frame"), Vector2.zero, 66, lib.actor); e.title = Child(T, "作品名", Spr("Title"), new Vector2(0, -16.1f), 67, lib.actor, 2f); e.hint = Child(T, "重新开始", Spr("Hint_Restart"), new Vector2(0, -19.0f), 67, lib.actor, 1.7f);
+            // 画每单位 40 像素；静帧里主角站在 (760, 1607.8)，正好落在他接过小漩涡的地方
+            Vector2 At(float x, float y) => new Vector2((x - 1100) / 40, (880 - y) / 40); var c = new Vector2(dir.boss.transform.position.x + 3.75f, 0) - At(760, 1607.8f); var e = New<Ending>(null, "⑦ 收笔", c); dir.ending = e; e.boss = dir.boss; e.music = dir.music; e.center = c; var T = e.transform; float q = 2200 / 1900f;
+            SpriteRenderer Layer(string n, string s, int order) => Child(T, n, Spr(s), Vector2.zero, order, lib.actor); SpriteRenderer[] Stars(string n, string s) => Enumerable.Range(0, 11).Select(i => Layer(n + i, s + "_" + i.ToString("00"), 63)).ToArray();
+            e.wall = Child(T, "墙", Spr("White"), Vector2.zero, 60, lib.actor, 200); e.pano = Child(T, "全景画", Spr("Pano"), Vector2.zero, 61, panoMat); e.swirls = new[] { Child(T, "画里的大漩涡", Spr("Pano_Swirl_0"), At(905 * q, 545 * q), 62, lib.actor), Child(T, "画里的小漩涡", Spr("Pano_Swirl_1"), At(1222 * q, 728 * q), 62, lib.actor) };
+            e.dims = Stars("画里没点亮的星", "PanoDim"); e.stars = Stars("画里的星", "PanoStar"); e.layers = new[] { Layer("画里的月亮", "Pano_Moon", 63), Layer("画里的山、村庄和丝柏", "Pano_Top", 64) };
+            e.frame = Layer("画框", "Pano_Frame", 70); e.title = Child(T, "作品名", Spr("Title"), new Vector2(0, -30.1f), 71, lib.actor, 3.56f); e.hint = Child(T, "重新开始", Spr("Hint_Restart"), new Vector2(0, -35.2f), 71, lib.actor, 3f);
+            var g = e.gift = New<Gift>(T, "丝柏递出小漩涡", dir.boss.transform.position); g.boss = dir.boss; g.clips = levelLib; g.data = AssetDatabase.LoadAssetAtPath<TextAsset>(Root + "/Art/Generated/gift.json"); g.whirl = Spr("Gift_Whirl"); g.stroke = Spr("Streak_Gift");
         }
 
         // ---- 镜头与界面

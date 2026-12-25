@@ -70,6 +70,20 @@ namespace ArtGame.StarryNight.Tests
             yield return Shot("wide_boss", 2560, 1080); Boss.DebugHp(0); Assert.AreEqual(Cypress.State.Freed, Boss.Current); for (int i = 0; i < 14; i++) { yield return Shot("film_4_" + i.ToString("00"), 960, 540); Run(20); } Run(240); yield return Shot("boss_calm"); Assert.IsTrue(Boss.star.IsLit);
             g.cam.Unlock(); foreach (var (n, x) in new[] { ("l", -60f), ("m", -45f), ("r", -25f) }) { Put(x); yield return Shot("wide_boss" + n, 2560, 1080); }
         }
+        /// <summary>和 概念图/丝柏标准/递小漩涡-关键画面.jpg、静帧/⑦收笔.jpg 对照用；从右边跑来、站在原地、从树的左边过来都要站到同一处。</summary>
+        [UnityTest] public IEnumerator 递小漩涡连拍([Values(-46f, -50f, -60f)] float from)
+        {
+            string tag = from == -46 ? "r" : from == -50 ? "m" : "l"; var e = dir.ending; var gift = e.gift; Armed(true); foreach (var s in Object.FindObjectsByType<MainStar>(FindObjectsSortMode.None)) if (s != Boss.star) s.Light(); Put(-33); Assert.IsTrue(Until(() => Boss.Current == Cypress.State.Fighting, 300, () => new InputFrame { x = -1 })); Boss.DebugHp(0); Assert.IsTrue(Until(() => Boss.Cleared, 700, () => default)); Put(from, .05f); Run(151);
+            Assert.IsTrue(Until(() => e.Current == Ending.State.Walk, 200, () => new InputFrame { x = p.pos.x > -47.6f ? -1 : 0 }), "应当开始"); float last = p.pos.x; int k = 0;
+            while (gift.T < 0) { if (k++ % 4 == 0 && k < 60) yield return Shot("gift_" + tag + "_walk" + (k / 4).ToString("00"), 960, 540); g.Step(new InputFrame { x = 1, jump = true, dash = true, attack = true }); Assert.Less(Mathf.Abs(p.pos.x - last), .13f, "走过去时不应当跳一下"); last = p.pos.x; Assert.Less(k, 200); }
+            Assert.AreEqual(Boss.pos.x + 3.75f, p.pos.x, .001f); Assert.AreEqual(-1, p.Facing);
+            foreach (int at in new[] { 10, 34, 48, 66, 84, 104, 118, 140, 162, 178, 186, 196, 210, 236, 262, 299 }) { while (gift.T < at) g.Step(new InputFrame { x = 1, jump = true, attack = true }); Assert.AreEqual(Boss.pos.x + 3.75f, p.pos.x, .001f, "这一段不接受操作"); if (tag == "r") yield return Shot("gift_" + at.ToString("000"), 960, 540); }
+            Assert.IsTrue(gift.Given); Assert.Less(Vector2.Distance(gift.ItemPos, p.pos + new Vector2(-.5f, 1.2f)), .6f, "小漩涡应当在手边"); if (tag != "r") yield break;
+            yield return Shot("gift_hd", 1920, 1080); yield return Shot("wide_gift", 2560, 1080);
+            Assert.IsTrue(Until(() => e.Current == Ending.State.Zoom, 10, () => default)); for (int i = 0; i < 11; i++) { yield return Shot("zoom_" + i.ToString("00"), 960, 540); Run(30); if (i == 4) { yield return Shot("zoom_hd", 1920, 1080); yield return Shot("wide_zoom", 2560, 1080); } }
+            Assert.IsTrue(Until(() => e.Current == Ending.State.Flow, 600, () => default)); Assert.AreEqual(5, e.Lit); Assert.IsFalse(e.Flowing); yield return Shot("pano_five", 1920, 1080); Assert.IsTrue(Until(() => e.Done, 600, () => default)); Run(90); yield return Shot("pano_frame", 1920, 1080); yield return Shot("wide_pano", 2560, 1080);
+            foreach (var w in e.swirls) Assert.AreEqual(0, w.transform.eulerAngles.z, .001f, "没有全亮时漩涡不转");
+        }
         static float HeightAt(float x) { foreach (var h in HeightGround.All) if (h.Contains(x)) return h.At(x); return -99; }
         int color;
     }
