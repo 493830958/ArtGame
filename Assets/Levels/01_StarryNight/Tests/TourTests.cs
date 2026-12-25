@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -83,6 +84,17 @@ namespace ArtGame.StarryNight.Tests
             Assert.IsTrue(Until(() => e.Current == Ending.State.Zoom, 10, () => default)); for (int i = 0; i < 11; i++) { yield return Shot("zoom_" + i.ToString("00"), 960, 540); Run(30); if (i == 4) { yield return Shot("zoom_hd", 1920, 1080); yield return Shot("wide_zoom", 2560, 1080); } }
             Assert.IsTrue(Until(() => e.Current == Ending.State.Flow, 600, () => default)); Assert.AreEqual(5, e.Lit); Assert.IsFalse(e.Flowing); yield return Shot("pano_five", 1920, 1080); Assert.IsTrue(Until(() => e.Done, 600, () => default)); Run(90); yield return Shot("pano_frame", 1920, 1080); yield return Shot("wide_pano", 2560, 1080);
             foreach (var w in e.swirls) Assert.AreEqual(0, w.transform.eulerAngles.z, .001f, "没有全亮时漩涡不转");
+        }
+        /// <summary>和 概念图/小件标准/放进画面.jpg 对照用。</summary>
+        [UnityTest] public IEnumerator 小件连拍()
+        {
+            Armed(); ClearFoes(); Put(17); Run(5); yield return Shot("small_crates", 1920, 1080); Put(20.1f, .9f); Run(10); Assert.AreEqual(.85f, p.pos.y, .01f, "木箱下层的高度"); yield return Shot("small_crate1", 1920, 1080); Put(19.3f, 1.7f); Run(10); Assert.AreEqual(1.62f, p.pos.y, .01f, "木箱上层的高度"); yield return Shot("small_crate2", 1920, 1080);
+            p.TakeDamage(1, -1); Run(80); p.TakeDamage(1, -1); Run(80); yield return Shot("small_hud", 1920, 1080);
+            g.pause.Show(true); yield return Shot("small_pause", 1920, 1080); g.pause.ToggleMotion(); g.pause.ToggleSound(); yield return Shot("small_pause2", 1920, 1080); g.pause.ToggleMotion(); g.pause.ToggleSound(); g.pause.Show(false);
+            var k = Object.FindFirstObjectByType<WhirlPickup>(); Put(163.9f, 52.7f); Run(30); Assert.IsFalse(p.HasWhirl); g.Sync(1); var first = k.body.sprite; var seen = new HashSet<Sprite>();
+            for (int i = 0; i < 24; i++) { if (i % 3 == 0) yield return Shot("small_whirl" + (i / 3), 1920, 1080); Run(3); g.Sync(1); seen.Add(k.body.sprite); }
+            Assert.AreEqual(24, seen.Count); Assert.AreSame(first, k.body.sprite, "72 帧转一圈"); Assert.AreEqual(0, k.body.transform.eulerAngles.z, .001f);
+            Assert.IsTrue(Until(() => p.HasWhirl, 90, () => new InputFrame { x = 1 }), "走过去应当学会"); Run(40); yield return Shot("small_learn", 1920, 1080);
         }
         static float HeightAt(float x) { foreach (var h in HeightGround.All) if (h.Contains(x)) return h.At(x); return -99; }
         int color;

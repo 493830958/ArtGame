@@ -8,7 +8,7 @@ namespace ArtGame.StarryNight
     {
         public enum State { Idle, Ready, Walk, Gift, Zoom, Stars, Flow, Frame, Done }
         public Cypress boss; public Gift gift; public SpriteRenderer pano, frame, title, wall, hint; [Tooltip("月亮、远山到草坡：跟着画一起淡入")] public SpriteRenderer[] layers; [Tooltip("大漩涡、小漩涡")] public SpriteRenderer[] swirls; [Tooltip("主线星和隐藏星依次亮起的顺序")] public SpriteRenderer[] stars, dims; public MusicLayers music;
-        public float triggerX = -47.5f; public Vector2 center; public float size = 23.5f, frameSize = 32f, frameDrop = 5.3f; [Header("镜头")] public Vector2 giftCam = new Vector2(-52, 3.3f); public float giftSize = 4.5f; public Vector2 nearCam = new Vector2(-50.25f, 3.1f); public float nearSize = 6.6f;
+        public float triggerX = -47.5f; public Vector2 center; public float size = 23.5f, frameSize = 33.1f, frameDrop = 6.4f; [Header("镜头")] public Vector2 giftCam = new Vector2(-52, 3.3f); public float giftSize = 4.5f; public Vector2 nearCam = new Vector2(-50.25f, 3.1f); public float nearSize = 6.6f;
         public State Current { get; private set; }
         public bool Done => Current == State.Done;
         public int Lit { get; private set; }
