@@ -40,5 +40,24 @@ namespace ArtGame.StarryNight.Tests
             yield return Hold(.1f); float x1 = p.pos.x; yield return Hold(.35f, Key.A); Assert.Less(p.pos.x, x1 - 1f, "松开后重新按 A 应当正常向左");
             yield return Hold(.15f); float x2 = p.pos.x; yield return new WaitForSeconds(.3f); Assert.AreEqual(x2, p.pos.x, .01f, "松开就停");
         }
+
+        [UnityTest] public IEnumerator 左方向键一直卡住时_A和D照常能用()
+        {
+            yield return Hold(.1f, Key.LeftArrow); GameInput.ResetFresh();
+            SceneManager.LoadScene("StarryNight"); yield return null; var p = Game.I.player; float x0 = p.pos.x;
+            yield return new WaitForSeconds(1.4f); Assert.AreEqual(x0, p.pos.x, .01f, "卡住的键不应让主角自己跑");
+            yield return Hold(.35f, Key.LeftArrow, Key.A); Assert.Less(p.pos.x, x0 - 1f, "按 A 应当向左");
+            yield return Hold(.15f, Key.LeftArrow); float x1 = p.pos.x; yield return new WaitForSeconds(.3f); Assert.AreEqual(x1, p.pos.x, .01f, "松开 A 就停");
+            yield return Hold(.35f, Key.LeftArrow, Key.D); Assert.Greater(p.pos.x, x1 + 1f, "按 D 应当向右");
+        }
+
+        [UnityTest] public IEnumerator 下方向键一直卡住时_跳跃不会变成落下()
+        {
+            yield return Hold(.1f, Key.DownArrow); GameInput.ResetFresh();
+            SceneManager.LoadScene("StarryNight"); yield return null; yield return new WaitForSeconds(.2f); var input = Game.I.input; Game.I.manual = true;
+            yield return Hold(.1f, Key.DownArrow); Assert.IsFalse(input.Consume().down, "卡住的下键不算数");
+            yield return Hold(.1f, Key.DownArrow, Key.S); Assert.IsTrue(input.Consume().down, "S 照常能用");
+            yield return Hold(.1f, Key.DownArrow, Key.W); Assert.IsTrue(input.Consume().up, "W 照常能用");
+        }
     }
 }

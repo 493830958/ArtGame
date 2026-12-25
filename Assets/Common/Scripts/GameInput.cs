@@ -22,12 +22,12 @@ namespace ArtGame
         {
             bool armed;
             public bool Read(bool held) { if (!held) armed = true; return held && armed; }
-            public void Reset() { armed = false; }
         }
-        // 静态：按 R 重新开始时，仍按着的方向键继续有效
-        static Fresh keyLeft, keyRight, padLeft, padRight;
+        // 每个键单独判断：A 和 ← 不能合在一起，否则 ← 卡住时 A 也会跟着失效。
+        // 静态：重新开始时，仍按着的方向键继续有效
+        static Fresh keyA, keyLeft, keyD, keyRight, keyW, keyUp, keyS, keyDown, padLeft, padRight, padUp, padDown;
         /// <summary>所有方向键都要重新松开一次才算数。</summary>
-        public static void ResetFresh() { keyLeft.Reset(); keyRight.Reset(); padLeft.Reset(); padRight.Reset(); }
+        public static void ResetFresh() { keyA = keyLeft = keyD = keyRight = keyW = keyUp = keyS = keyDown = padLeft = padRight = padUp = padDown = default; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void OnGameStart() { ResetFresh(); }
@@ -48,10 +48,11 @@ namespace ArtGame
             bool up = false, down = false, held = false;
             if (k != null)
             {
-                if (keyLeft.Read(k.aKey.isPressed || k.leftArrowKey.isPressed)) x -= 1;
-                if (keyRight.Read(k.dKey.isPressed || k.rightArrowKey.isPressed)) x += 1;
-                down = k.sKey.isPressed || k.downArrowKey.isPressed;
-                up = k.wKey.isPressed || k.upArrowKey.isPressed;
+                // 用 | 而不是 ||：每个键每帧都要读到，才能记住它松开过
+                if (keyA.Read(k.aKey.isPressed) | keyLeft.Read(k.leftArrowKey.isPressed)) x -= 1;
+                if (keyD.Read(k.dKey.isPressed) | keyRight.Read(k.rightArrowKey.isPressed)) x += 1;
+                down = keyS.Read(k.sKey.isPressed) | keyDown.Read(k.downArrowKey.isPressed);
+                up = keyW.Read(k.wKey.isPressed) | keyUp.Read(k.upArrowKey.isPressed);
                 held = k.spaceKey.isPressed;
                 latched.jump |= k.spaceKey.wasPressedThisFrame;
                 latched.attack |= k.jKey.wasPressedThisFrame;
@@ -65,8 +66,8 @@ namespace ArtGame
                 float s = g.leftStick.x.ReadValue() + g.dpad.x.ReadValue();
                 bool l = padLeft.Read(s < -.35f), r = padRight.Read(s > .35f);
                 if (l || r) x = r ? 1 : -1;
-                down |= g.leftStick.y.ReadValue() < -.6f || g.dpad.down.isPressed;
-                up |= g.leftStick.y.ReadValue() > .5f || g.dpad.up.isPressed;
+                down |= padDown.Read(g.leftStick.y.ReadValue() < -.6f || g.dpad.down.isPressed);
+                up |= padUp.Read(g.leftStick.y.ReadValue() > .5f || g.dpad.up.isPressed);
                 held |= g.buttonSouth.isPressed;
                 latched.jump |= g.buttonSouth.wasPressedThisFrame;
                 latched.attack |= g.buttonWest.wasPressedThisFrame;
