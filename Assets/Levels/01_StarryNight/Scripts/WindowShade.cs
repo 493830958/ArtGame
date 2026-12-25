@@ -3,7 +3,7 @@ using UnityEngine;
 namespace ArtGame.StarryNight
 {
     /// <summary>窗影：走近 → 停顿、视线变黄、张爪 → 扑击 → 破绽。数值见关卡方案第 7 节。</summary>
-    public class WindowShade : Entity, IHittable
+    public class WindowShade : Entity, IHittable, IFoe
     {
         public enum State { Rise, Walk, Tell, Lunge, Miss, Hit, Dying }
 
@@ -20,7 +20,6 @@ namespace ArtGame.StarryNight
         public bool Alive => Current != State.Dying;
         public Rect HitRect => Alive && Current != State.Rise ? new Rect(pos.x - .55f, pos.y, 1.1f, 2.3f) : new Rect(-9999, -9999, 0, 0);
 
-        public static int AttackerCount { get { int n = 0; foreach (var e in All) if (e is WindowShade w && w.Attacking) n++; return n; } }
 
         ClipLibrary lib; SpriteAnim anim; MaterialPropertyBlock mpb;
         int t, gap = 20, flash, homeDir = -1; bool landedHit; float vy, homeX;
@@ -42,7 +41,7 @@ namespace ArtGame.StarryNight
             switch (s)
             {
                 case State.Rise: case State.Walk: anim.Play(lib.Clip("Shade_Walk"), true); break;
-                case State.Tell: anim.Play(lib.Clip("Shade_Tell")); break;
+                case State.Tell: anim.Play(lib.Clip("Shade_Tell")); Sfx.PlayAt("Tell", pos, .8f); break;
                 case State.Lunge: anim.Play(lib.Clip("Shade_Lunge")); landedHit = false; break;
                 case State.Miss: anim.Play(lib.Clip("Shade_Miss")); gap = attackGap; break;
                 case State.Hit: anim.Play(lib.Clip("Shade_Hit"), false, 0, 1); break;
@@ -65,7 +64,7 @@ namespace ArtGame.StarryNight
                     if (sees)
                     {
                         Facing = dir;
-                        if (Mathf.Abs(dx) <= triggerRange && gap <= 0 && AttackerCount < 2) { Enter(State.Tell); break; }
+                        if (Mathf.Abs(dx) <= triggerRange && gap <= 0 && Foes.Attacking < 2) { Enter(State.Tell); break; }
                         if (Mathf.Abs(dx) > 1.9f) vx = Facing * walkSpeed;
                     }
                     else
@@ -91,6 +90,7 @@ namespace ArtGame.StarryNight
                 case State.Miss: if (anim.Done) Enter(State.Walk); break;
                 case State.Hit: if (t >= 8) Enter(State.Walk); break;
                 case State.Dying:
+                    if (t == 6) Sfx.PlayAt("Break", pos);
                     if (t == 6) { body.sprite = lib.Clip("Shade_Break").frames[0].sprite; Game.I.world.Reveal(pos + Vector2.up, 3.4f, .7f); }
                     if (t == 10) body.sprite = lib.Clip("Shade_Break").frames[1].sprite;
                     if (t == 13) Fx.Burst(pos + new Vector2(0, 1.2f), 16, 1.1f);
@@ -99,7 +99,7 @@ namespace ArtGame.StarryNight
             }
             if (vx != 0 && !Supported(pos.x + Mathf.Sign(vx) * .45f + vx / 60f)) vx = 0;   // 不会走下屋顶
             vy -= 60f / 60f; vy = Mathf.Max(vy, -20);
-            var m = Mover.Move(ref pos, Size, new Vector2(vx / 60f, vy / 60f)); if (m.grounded) vy = 0;
+            var m = Mover.Move(ref pos, Size, new Vector2(vx / 60f, vy / 60f), false, .3f); if (m.grounded) vy = 0;
             if (Current != State.Dying && Current != State.Rise) anim.Tick();
             t++;
         }
@@ -117,7 +117,7 @@ namespace ArtGame.StarryNight
             return push;
         }
 
-        public bool TakeHit(int dmg, int dir)
+        public bool TakeHit(int dmg, int dir, HitKind kind = HitKind.Melee)
         {
             if (!ready || !Alive || Current == State.Rise) return false;
             Hp -= dmg; flash = 4;

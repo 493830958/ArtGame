@@ -9,7 +9,7 @@ PROJ = os.path.abspath(os.path.join(HERE, '..', '..'))
 SRC = os.path.abspath(os.path.join(PROJ, '..', '概念图', '绘制脚本'))
 COMMON_DIR = os.path.join(PROJ, 'Assets', 'Common', 'Art', 'Generated')
 LEVEL_DIR = os.path.join(PROJ, 'Assets', 'Levels', '01_StarryNight', 'Art', 'Generated')
-COMMON = ('Hero_', 'Slash_', 'CastArc', 'Blob_', 'Splat_', 'Shot', 'Glow', 'Hud_', 'Hint_', 'RevealNoise', 'Prop_Plank')      # 各关共用的素材名前缀
+COMMON = ('Hero_', 'Slash_', 'CastArc', 'Blob_', 'Splat_', 'Shot', 'Glow', 'Hud_', 'Hint_', 'RevealNoise', 'Prop_Plank', 'Prop_Brush', 'WhirlFx_', 'Stroke_', 'White')      # 各关共用的素材名前缀
 def is_common(n): return n.startswith(COMMON)
 def out(n): return os.path.join(COMMON_DIR if is_common(n) else LEVEL_DIR, n + '.png')
 sys.path.insert(0, SRC)
@@ -66,7 +66,7 @@ GREYRED = {**GREY, 'scarf': HERO['scarf']}
 def job_hero(clip, i):
     f = CLIPS[clip][i]; K = dict(f[2]); ss = 2; s = 1.6 * ACTOR * ss; W, H = int(s * 3.6), int(s * 2.7); X, Y = W * .47, H - s * .22
     look = K.get('look', '')
-    if clip == 'Wake': K['look'] = look
+    if clip.startswith('Wake'): K['look'] = look
     def d(p):
         actors.POSE['_'] = K; y = Y - K.get('lift', 0) * s
         if look == 'sketch': hero(p, X, y, s, '_', sketch=True)
@@ -259,13 +259,17 @@ def job_noise():
 Y4 = ['#f4c93c', '#ffe98a', '#7fb0dc', '#e88f2a']; B3 = ['#2F5DA8', '#7FA8CF', '#FFE98A']
 def jobs():
     J = [(job_ground, ()), (job_village, ()), (job_sky, ()), (job_church, ()), (job_ridge, ('Far',)), (job_ridge, ('Near',))]
-    J += [(job_cottage, (k,)) for k in COTT] + [(job_hero, (c, i)) for c, F in CLIPS.items() for i in range(len(F))] + [(job_shade_frame, (t, i)) for t, F in SH.items() for i in range(len(F))] + [(job_shade_break, (i,)) for i in (0, 1)]
+    J += [(job_cottage, (k,)) for k in COTT] + [(job_hero, (c, i)) for c in ('Run', 'Jump', 'Combo', 'Dash', 'Idle', 'Hurt', 'Down', 'Cast', 'Wake') for i in range(len(CLIPS[c]))] + [(job_shade_frame, (t, i)) for t, F in SH.items() for i in range(len(F))] + [(job_shade_break, (i,)) for i in (0, 1)]
     for i, (a0, a1) in motion.SM.items(): J += [(job_slash, ('Slash_%d' % i, 'Combo', i, a0, a1, Y4, 230 if q == 0 else 90, q)) for q in (0, 1)]
     J += [(job_slash, ('CastArc', 'Cast', 1, 166, 10, B3, 110 if q == 0 else 50, q)) for q in (0, 1)]
     J += [(job_blob, (i, f)) for i in range(6) for f in (0, 1)] + [(job_shot, ()), (job_glow, ()), (job_star, (0,)), (job_star, (1,)), (job_noise, ())] + [(job_hud, (k, o)) for k in ('Hp', 'Paint') for o in (0, 1)] + [(job_hint, (n,)) for n in HINTS]
+    J += starry_level.jobs()
+    J += [(job_ridge, (n,)) for n in ('HillFar', 'HillNear')] + [(job_hero, (c, i)) for c in ('IdleBare', 'RunBare', 'JumpBare', 'WakeBare', 'Whirl') for i in range(len(CLIPS[c]))]
     return J + [(job_prop, (n,)) for n in ('Wall', 'Crates', 'Fence', 'Chimney', 'Bush', 'Plank')] + [(job_grass, (i,)) for i in range(3)]
 def run(j):
     t = time.time(); r = j[0](*j[1]); return r, time.time() - t, j[0].__name__ + str(j[1][:2])
+sys.modules['export_art'] = sys.modules[__name__]      # 让 starry_level 与子进程用同一份模块
+import starry_level
 if __name__ == '__main__':
     pat = sys.argv[1] if len(sys.argv) > 1 else ''; t0 = time.time(); M = {}
     for d in (COMMON_DIR, LEVEL_DIR):
@@ -278,4 +282,5 @@ if __name__ == '__main__':
             if dt > 6: print('%5.1fs %s' % (dt, n), flush=True)
     for d, k in ((COMMON_DIR, True), (LEVEL_DIR, False)):
         json.dump(dict(items=sorted((e for e in M.values() if is_common(e['name']) == k), key=lambda e: e['name'])), open(os.path.join(d, 'manifest.json'), 'w'), ensure_ascii=False, indent=1)
+    starry_level.write_terrain(LEVEL_DIR); starry_level.write_poses(LEVEL_DIR)
     print(len(J), 'jobs', '%.1fs' % (time.time() - t0))

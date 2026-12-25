@@ -99,10 +99,11 @@ namespace ArtGame
             flown += Speed / 60f; pos += new Vector2(dir * Speed / 60f, -flown * .0018f);
             var box = new Rect(pos.x - .35f, pos.y - .3f, .7f, .6f);
             for (int i = All.Count - 1; i >= 0; i--)
-                if (All[i] is IHittable h && h.HitRect.Overlaps(box) && h.TakeHit(Damage, dir)) { Game.I.HitStop(3); End(); return; }
+                if (All[i] is IHittable h && h.HitRect.Overlaps(box) && h.TakeHit(Damage, dir, HitKind.Shot)) { Game.I.HitStop(3); End(); return; }
             foreach (var s in Solid.All) if (!s.oneWay && s.Rect.Overlaps(box)) { End(); return; }
+            foreach (var g in HeightGround.All) if (g.Contains(pos.x) && pos.y < g.At(pos.x) && pos.y > g.At(pos.x) - 2f) { End(); return; }
             if (flown >= Range) End();
         }
-        void End() { Fx.Burst(pos, 8, .7f); Destroy(gameObject); gameObject.SetActive(false); }
+        void End() { Sfx.PlayAt("Splat", pos); Fx.Burst(pos, 8, .7f); Destroy(gameObject); gameObject.SetActive(false); }
     }
 }

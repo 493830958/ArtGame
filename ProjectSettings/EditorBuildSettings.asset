@@ -6,7 +6,7 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Levels/01_StarryNight/Scenes/Village.unity
-    guid: acfedace830a348dd9e13752c458e5e8
+    path: Assets/Levels/01_StarryNight/Scenes/StarryNight.unity
+    guid: f03e5638e14b1403eba5a2edbd68b799
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

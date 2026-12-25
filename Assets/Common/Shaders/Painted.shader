@@ -7,6 +7,7 @@ Shader "ArtGame/Painted"
         _Color ("Tint", Color) = (1,1,1,1)
         _FogColor ("远景色", Color) = (0.16,0.29,0.55,1)
         _Fog ("远景混合", Range(0,1)) = 0
+        _Fade ("整体淡入淡出", Range(0,1)) = 1
         [Toggle(_FLOW)] _Flow ("笔触流动", Float) = 0
         _FlowTex ("方向场", 2D) = "grey" {}
         _FlowAmount ("流动距离 (UV)", Vector) = (0.010, 0.020, 0, 0)
@@ -27,9 +28,10 @@ Shader "ArtGame/Painted"
             #define MAX_REVEAL 24
             sampler2D _MainTex, _FlowTex, _RevealNoise;
             fixed4 _Color, _FogColor;
-            float _Fog, _FlowPeriod;
+            float _Fog, _FlowPeriod, _Fade;
             float4 _FlowAmount;
             float4 _Reveal[MAX_REVEAL];   // xy 圆心，z 半径（世界单位）
+            float4 _RevealClip[MAX_REVEAL]; // 只在这个矩形内恢复（x0,y0,x1,y1）
             int _RevealCount;
             float _FlowEnabled;
             struct appdata { float4 vertex : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
@@ -47,6 +49,7 @@ Shader "ArtGame/Painted"
                 {
                     float r = _Reveal[i].z;
                     float d = r - distance(w, _Reveal[i].xy) + n * saturate(r * 0.5);
+                    float4 q = _RevealClip[i]; d = min(d, min(min(w.x - q.x, q.z - w.x), min(w.y - q.y, q.w - w.y)) + n);
                     m = max(m, saturate(d / 0.10) * step(0.01, r));
                 }
                 return m;
@@ -72,7 +75,7 @@ Shader "ArtGame/Painted"
                 c.rgb = lerp(c.rgb, _FogColor.rgb, _Fog);
                 float L = dot(c.rgb, float3(0.30, 0.59, 0.11));
                 float3 grey = (0.149 + L * 0.62) * float3(0.93, 0.99, 1.10);
-                c.rgb = lerp(grey, c.rgb, k);
+                c.rgb = lerp(grey, c.rgb, k); c.a *= _Fade;
                 return c;
             }
             ENDCG

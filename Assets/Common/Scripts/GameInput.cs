@@ -7,11 +7,11 @@ namespace ArtGame
     public struct InputFrame
     {
         public float x;
-        public bool down, jumpHeld, jump, attack, dash, cast, restart;
-        public bool Any => jump || attack || dash || cast;
+        public bool up, down, jumpHeld, jump, attack, dash, whirl, cast, restart;
+        public bool Any => jump || attack || dash || whirl || cast;
     }
 
-    /// <summary>键盘：A/D 移动，空格跳，J 攻击，K 泼彩，L 冲刺，S+空格 从屋顶落下。同时支持手柄。</summary>
+    /// <summary>键盘：A/D 移动，空格跳，J 攻击，K 泼彩，L 冲刺，Shift+L 旋风冲刺，S+空格 从屋顶落下。气流里用 W/S 换位置。同时支持手柄。</summary>
     public class GameInput : MonoBehaviour
     {
         InputFrame latched;
@@ -26,7 +26,8 @@ namespace ArtGame
         }
         // 静态：按 R 重新开始时，仍按着的方向键继续有效
         static Fresh keyLeft, keyRight, padLeft, padRight;
-        static void ResetFresh() { keyLeft.Reset(); keyRight.Reset(); padLeft.Reset(); padRight.Reset(); }
+        /// <summary>所有方向键都要重新松开一次才算数。</summary>
+        public static void ResetFresh() { keyLeft.Reset(); keyRight.Reset(); padLeft.Reset(); padRight.Reset(); }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void OnGameStart() { ResetFresh(); }
@@ -44,17 +45,19 @@ namespace ArtGame
             var k = Keyboard.current;
             var g = Gamepad.current;
             float x = 0;
-            bool down = false, held = false;
+            bool up = false, down = false, held = false;
             if (k != null)
             {
                 if (keyLeft.Read(k.aKey.isPressed || k.leftArrowKey.isPressed)) x -= 1;
                 if (keyRight.Read(k.dKey.isPressed || k.rightArrowKey.isPressed)) x += 1;
                 down = k.sKey.isPressed || k.downArrowKey.isPressed;
+                up = k.wKey.isPressed || k.upArrowKey.isPressed;
                 held = k.spaceKey.isPressed;
                 latched.jump |= k.spaceKey.wasPressedThisFrame;
                 latched.attack |= k.jKey.wasPressedThisFrame;
                 latched.cast |= k.kKey.wasPressedThisFrame;
-                latched.dash |= k.lKey.wasPressedThisFrame;
+                bool shift = k.leftShiftKey.isPressed || k.rightShiftKey.isPressed;
+                if (k.lKey.wasPressedThisFrame) { if (shift) latched.whirl = true; else latched.dash = true; }
                 latched.restart |= k.rKey.wasPressedThisFrame;
             }
             if (g != null)
@@ -63,22 +66,24 @@ namespace ArtGame
                 bool l = padLeft.Read(s < -.35f), r = padRight.Read(s > .35f);
                 if (l || r) x = r ? 1 : -1;
                 down |= g.leftStick.y.ReadValue() < -.6f || g.dpad.down.isPressed;
+                up |= g.leftStick.y.ReadValue() > .5f || g.dpad.up.isPressed;
                 held |= g.buttonSouth.isPressed;
                 latched.jump |= g.buttonSouth.wasPressedThisFrame;
                 latched.attack |= g.buttonWest.wasPressedThisFrame;
                 latched.cast |= g.buttonNorth.wasPressedThisFrame;
                 latched.dash |= g.buttonEast.wasPressedThisFrame || g.rightTrigger.wasPressedThisFrame;
+                latched.whirl |= g.rightShoulder.wasPressedThisFrame;
                 latched.restart |= g.selectButton.wasPressedThisFrame;
             }
             latched.x = Mathf.Clamp(x, -1, 1);
-            latched.down = down;
+            latched.up = up; latched.down = down;
             latched.jumpHeld = held;
         }
 
         public InputFrame Consume()
         {
             var f = latched;
-            latched.jump = latched.attack = latched.dash = latched.cast = latched.restart = false;
+            latched.jump = latched.attack = latched.dash = latched.whirl = latched.cast = latched.restart = false;
             return f;
         }
     }

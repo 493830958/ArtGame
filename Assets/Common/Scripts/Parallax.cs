@@ -16,7 +16,8 @@ namespace ArtGame
             if (!cover) return;
             // 天空始终铺满画面，兼顾超宽屏
             var b = GetComponent<SpriteRenderer>().sprite.bounds.size; float need = Mathf.Max((cam.orthographicSize * cam.aspect * 2 + 4.4f) / b.x, (cam.orthographicSize * 2 + .6f) / b.y);
-            transform.localScale = Vector3.one * Mathf.Max(1, need);
+            float k = Mathf.Max(1, need); transform.localScale = Vector3.one * k; var half = b * k / 2; float mx = Mathf.Max(0, half.x - cam.orthographicSize * cam.aspect - .2f), my = Mathf.Max(0, half.y - cam.orthographicSize - .2f);
+            transform.position = new Vector3(Mathf.Clamp(transform.position.x, c.x - mx, c.x + mx), Mathf.Clamp(transform.position.y, c.y - my, c.y + my), transform.position.z);
         }
     }
 }

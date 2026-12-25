@@ -20,10 +20,17 @@ namespace ArtGame
         }
     }
 
+    public enum HitKind { Melee, Shot, Whirl }
+
+    /// <summary>敌人：用来统计还剩几个、有几个正在出招。</summary>
+    public interface IFoe { bool Alive { get; } bool Attacking { get; } }
+
+    public static class Foes { public static int Attacking { get { int n = 0; foreach (var e in Entity.All) if (e is IFoe f && f.Attacking) n++; return n; } } }
+
     public interface IHittable
     {
         Rect HitRect { get; }
         /// <summary>返回是否真的打中。</summary>
-        bool TakeHit(int damage, int dir);
+        bool TakeHit(int damage, int dir, HitKind kind = HitKind.Melee);
     }
 }

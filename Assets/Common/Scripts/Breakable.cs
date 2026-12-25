@@ -24,7 +24,7 @@ namespace ArtGame
                 var r = Fx.Make("Plank", lib.Sprite("Prop_Plank"), p + new Vector2(Random.Range(-.5f, .5f), Random.Range(.4f, 1.8f)), 12, lib.painted);
                 var k = r.gameObject.AddComponent<Tumble>(); k.r = r; k.vel = new Vector2(dir * Random.Range(4f, 9f), Random.Range(3f, 8f)); k.spin = Random.Range(-14f, 14f);
             }
-            Fx.Burst(p + Vector2.up, 6, .7f); Game.I.HitStop(2); Game.I.cam.Shake(.1f, 7); Game.I.world.Reveal(p + Vector2.up, 2.2f, .5f);
+            Sfx.Play("Fence"); Fx.Burst(p + Vector2.up, 6, .7f); Game.I.HitStop(2); Game.I.cam.Shake(.1f, 7); Game.I.world.Reveal(p + Vector2.up, 2.2f, .5f);
             gameObject.SetActive(false);
         }
     }

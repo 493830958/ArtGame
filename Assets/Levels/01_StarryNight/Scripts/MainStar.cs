@@ -3,19 +3,21 @@ using UnityEngine;
 
 namespace ArtGame.StarryNight
 {
-    /// <summary>教堂上空的主线星。点亮后颜色从钟楼向外扩散，窗户依次亮灯。</summary>
+    /// <summary>主线星。点亮后颜色从这里向外扩散，区域内的窗户依次亮灯。</summary>
     public class MainStar : Entity
     {
-        public SpriteRenderer dim, lit, glow;
+        public SpriteRenderer dim, lit, glow; [Tooltip("第几颗主线星，从 1 开始")] public int index = 1;
+        [Tooltip("先铺满近处，再漫过整个区域")] public float nearRadius = 14, farRadius = 95; public Rect clip = new Rect(-9999, -9999, 19998, 19998);
+        public static System.Action<int> OnLit;
         public bool IsLit { get; private set; }
         int t;
         public void Light()
         {
             if (IsLit) return;
             IsLit = true; t = 0;
-            Game.I.world.Reveal(transform.position, 14f, 2f);      // 先铺满广场
-            Game.I.world.Reveal(transform.position, 95f, 7f);      // 再漫过整座村庄
-            Game.I.player.HealFull(); Game.I.cam.Shake(.08f, 14); Fx.Burst(transform.position, 18, 1f);
+            Game.I.world.Reveal(transform.position, nearRadius, 2f, clip);
+            Game.I.world.Reveal(transform.position, farRadius, farRadius / 13.5f, clip);
+            Game.I.player.HealFull(); Game.I.cam.Shake(.08f, 14); Fx.Burst(transform.position, 18, 1f); Sfx.Play("StarLit"); OnLit?.Invoke(index);
         }
         public override void Tick()
         {
@@ -23,6 +25,7 @@ namespace ArtGame.StarryNight
             if (!IsLit) return;
             foreach (var w in LitWindow.All)
             {
+                if (!clip.Contains(w.transform.position)) continue;
                 float d = Mathf.Abs(w.transform.position.x - transform.position.x), start = 40 + d * 4.2f, k = Mathf.Clamp01((t - start) / 14f);
                 w.Set(k < 1 && k > 0 ? k * (.6f + .4f * Mathf.Sign(Mathf.Sin(t * 1.3f))) : k);   // 亮起时闪两下
             }

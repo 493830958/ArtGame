@@ -16,15 +16,20 @@ namespace ArtGame
         public Hud hud;
         public GameInput input;
         public LevelGoal goal;
-        [Tooltip("检查点的横坐标，从左到右")] public float[] checkpoints = { 0f, 30f, 54.5f };
+        public PauseMenu pause;
+        /// <summary>结尾画面出现后，按 R 可以直接从头开始。平时要先按 Esc。</summary>
+        [System.NonSerialized] public bool allowRestart;
 
         /// <summary>测试用：为真时不自动推进，由测试调用 Step。</summary>
         [System.NonSerialized] public bool manual;
         public int TickCount { get; private set; }
         public Vector2 Checkpoint { get; private set; }
+        public int CheckpointOrder { get; private set; } = -1;
         int freeze;
 
         void Awake() { I = this; }
+        /// <summary>测试用：直接跳到某一段。</summary>
+        public void SetCheckpoint(Vector2 p, int order) { Checkpoint = p; CheckpointOrder = order; }
         void OnDestroy() { if (I == this) I = null; }
         void Start() { Checkpoint = player.transform.position; }
 
@@ -35,17 +40,19 @@ namespace ArtGame
 
         public void Step(InputFrame f)
         {
-            if (f.restart && !manual) { SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); return; }
+            if (f.restart && allowRestart && !manual) { SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); return; }
             TickCount++;
             for (int i = 0; i < Entity.All.Count; i++) Entity.All[i].prev = Entity.All[i].pos;
             player.ReadInput(f);
             if (freeze > 0) freeze--;
             else
             {
+                MovingSolid.AdvanceAll(player, TickCount);
                 player.Tick();
                 for (int i = Entity.All.Count - 1; i >= 0; i--)
                     if (i < Entity.All.Count && Entity.All[i] != player) Entity.All[i].Tick();
-                if (player.Grounded) foreach (var x in checkpoints) if (player.pos.x >= x && x > Checkpoint.x) Checkpoint = new Vector2(x, 0);
+                FallCatch.Check(player);
+                if (player.Grounded) foreach (var c in ArtGame.Checkpoint.All) if (c.order > CheckpointOrder && c.area.Contains(player.pos)) { CheckpointOrder = c.order; Checkpoint = c.Spawn; }
             }
             world.Tick();
             cam.Tick();

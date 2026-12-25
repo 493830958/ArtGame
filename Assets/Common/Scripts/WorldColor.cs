@@ -10,23 +10,29 @@ namespace ArtGame
         public Texture2D noise;
         [Tooltip("减弱画面流动：关闭天空笔触的流动")] public bool reduceMotion;
 
-        class Spot { public Vector2 p; public float r, target, speed; }
+        class Spot { public Vector2 p; public float r, target, speed; public Vector4 clip; }
+        static readonly Vector4 Everywhere = new Vector4(-9999, -9999, 9999, 9999);
         readonly List<Spot> spots = new List<Spot>();
-        readonly Vector4[] data = new Vector4[Max];
+        readonly Vector4[] data = new Vector4[Max], clips = new Vector4[Max];
 
-        static readonly int Id = Shader.PropertyToID("_Reveal"), IdN = Shader.PropertyToID("_RevealCount"), IdT = Shader.PropertyToID("_RevealNoise"), IdF = Shader.PropertyToID("_FlowEnabled");
+        static readonly int Id = Shader.PropertyToID("_Reveal"), IdC = Shader.PropertyToID("_RevealClip"), IdN = Shader.PropertyToID("_RevealCount"), IdT = Shader.PropertyToID("_RevealNoise"), IdF = Shader.PropertyToID("_FlowEnabled");
 
         void OnEnable() { spots.Clear(); Push(); }
 
-        public void Reveal(Vector2 p, float radius, float seconds)
+        /// <summary>clip 不为空时，颜色只在这个矩形里恢复，不会提前染到别的区域。</summary>
+        public void Reveal(Vector2 p, float radius, float seconds, Rect? clip = null)
         {
+            var q = clip.HasValue ? new Vector4(clip.Value.xMin, clip.Value.yMin, clip.Value.xMax, clip.Value.yMax) : Everywhere;
+            // 已经被更大的恢复圈完全盖住的小圈没有用了，先清掉
+            for (int i = spots.Count - 1; i >= 0; i--) foreach (var o in spots) if (o != spots[i] && o.r >= Vector2.Distance(o.p, spots[i].p) + spots[i].target && Inside(spots[i], o.clip)) { spots.RemoveAt(i); break; }
             if (spots.Count >= Max)
             {
                 int k = 0; for (int i = 1; i < spots.Count; i++) if (spots[i].target < spots[k].target) k = i;
                 spots.RemoveAt(k);
             }
-            spots.Add(new Spot { p = p, target = radius, speed = radius / Mathf.Max(.01f, seconds) });
+            spots.Add(new Spot { p = p, target = radius, speed = radius / Mathf.Max(.01f, seconds), clip = q });
         }
+        static bool Inside(Spot s, Vector4 c) => s.p.x - s.target >= c.x && s.p.y - s.target >= c.y && s.p.x + s.target <= c.z && s.p.y + s.target <= c.w;
 
         public void Tick()
         {
@@ -37,14 +43,16 @@ namespace ArtGame
         /// <summary>某一点是否已经恢复颜色（忽略边缘噪声）。</summary>
         public bool IsRevealed(Vector2 p)
         {
-            foreach (var s in spots) if (Vector2.Distance(s.p, p) < s.r) return true;
+            foreach (var s in spots) if (Vector2.Distance(s.p, p) < s.r && p.x > s.clip.x && p.y > s.clip.y && p.x < s.clip.z && p.y < s.clip.w) return true;
             return false;
         }
 
         void Push()
         {
             for (int i = 0; i < spots.Count; i++) data[i] = new Vector4(spots[i].p.x, spots[i].p.y, spots[i].r, 0);
+            for (int i = 0; i < spots.Count; i++) clips[i] = spots[i].clip;
             Shader.SetGlobalVectorArray(Id, data);
+            Shader.SetGlobalVectorArray(IdC, clips);
             Shader.SetGlobalInt(IdN, spots.Count);
             Shader.SetGlobalFloat(IdF, reduceMotion ? 0 : 1);
             if (noise) Shader.SetGlobalTexture(IdT, noise);

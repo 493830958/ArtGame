@@ -32,7 +32,8 @@ namespace ArtGame.StarryNight.Tests
         [UnityTest] public IEnumerator 开局前卡住的方向键不会让主角自己跑()
         {
             yield return Hold(.1f, Key.A);                       // 进入场景前 A 就“按着”，一直没收到松开
-            SceneManager.LoadScene("Village"); yield return null; var p = Game.I.player; float x0 = p.pos.x;
+            GameInput.ResetFresh();                              // 相当于刚启动游戏
+            SceneManager.LoadScene("StarryNight"); yield return null; var p = Game.I.player; float x0 = p.pos.x;
             yield return new WaitForSeconds(1.4f);
             Assert.IsTrue(kb.aKey.isPressed, "前提：键盘状态里 A 仍是按下"); Assert.AreEqual(x0, p.pos.x, .01f, "没有新的按键，主角应当站着不动");
             yield return Hold(.1f); yield return Hold(.35f, Key.D); Assert.Greater(p.pos.x, x0 + 1f, "按 D 应当向右");

@@ -13,6 +13,80 @@ MonoBehaviour:
   m_Name: StarryNightClips
   m_EditorClassIdentifier: 
   clips:
+  - name: Curl_Break
+    frames:
+    - sprite: {fileID: 21300000, guid: 00533604b1e6a4ebeadaac68f4d7e5f8, type: 3}
+      ticks: 4
+      label: "\u6563\u5F00"
+    - sprite: {fileID: 21300000, guid: b76d87450c82145bc8914aafee5a38d4, type: 3}
+      ticks: 4
+      label: "\u6563\u5F00"
+  - name: Curl_Bump
+    frames:
+    - sprite: {fileID: 21300000, guid: 69bc5560d474946fe94490a8b4874ad5, type: 3}
+      ticks: 4
+      label: "\u649E\u5899"
+  - name: Curl_Deflect
+    frames:
+    - sprite: {fileID: 21300000, guid: d633e03f4d0944b79b15d45a30585597, type: 3}
+      ticks: 8
+      label: "\u6B63\u9762\u5F39\u5F00"
+  - name: Curl_Dizzy
+    frames:
+    - sprite: {fileID: 21300000, guid: d87716e10e30c4561a3a7375fc24a114, type: 3}
+      ticks: 12
+      label: "\u6655\u7729 \xB7 \u4E00"
+    - sprite: {fileID: 21300000, guid: 459c934a40f0e4787ad7e5f9b8d1fe5d, type: 3}
+      ticks: 12
+      label: "\u6655\u7729 \xB7 \u4E8C"
+  - name: Curl_Hit
+    frames:
+    - sprite: {fileID: 21300000, guid: 647d74ceb1a3d4438b1bc265238596c2, type: 3}
+      ticks: 8
+      label: "\u53D7\u51FB"
+  - name: Curl_Rebound
+    frames:
+    - sprite: {fileID: 21300000, guid: 7141ac1543ace449e81aa601a5083397, type: 3}
+      ticks: 10
+      label: "\u5F39\u56DE"
+  - name: Curl_Recover
+    frames:
+    - sprite: {fileID: 21300000, guid: b691151cfa6a548c6a5e526f377a1b29, type: 3}
+      ticks: 14
+      label: "\u5377\u56DE"
+  - name: Curl_Roll
+    frames:
+    - sprite: {fileID: 21300000, guid: 6d707244a517642a9971fb536f2a2244, type: 3}
+      ticks: 8
+      label: "\u6EDA\u52A8 \xB7 0\xB0"
+    - sprite: {fileID: 21300000, guid: ead3b1ae76f934500ae25ac012a5642b, type: 3}
+      ticks: 8
+      label: "\u6EDA\u52A8 \xB7 90\xB0"
+    - sprite: {fileID: 21300000, guid: 663a6a980c0b441b0a3444ff8ca49d2b, type: 3}
+      ticks: 8
+      label: "\u6EDA\u52A8 \xB7 180\xB0"
+    - sprite: {fileID: 21300000, guid: fdd6b45e34916487b9796f7f99e25336, type: 3}
+      ticks: 8
+      label: "\u6EDA\u52A8 \xB7 270\xB0"
+  - name: Curl_Tell
+    frames:
+    - sprite: {fileID: 21300000, guid: b18fc967e7d844c24ba10abc58c7d05d, type: 3}
+      ticks: 10
+      label: "\u505C\u4F4F"
+    - sprite: {fileID: 21300000, guid: 54adef8b1fee849398da26d2ef0382ff, type: 3}
+      ticks: 14
+      label: "\u539F\u5730\u6253\u8F6C"
+    - sprite: {fileID: 21300000, guid: 97bbe6103d0734be28bfd8ba3b089d75, type: 3}
+      ticks: 12
+      label: "\u538B\u4F4E"
+  - name: Curl_Walk
+    frames:
+    - sprite: {fileID: 21300000, guid: 48539cf250cc1403bad05f0f89309975, type: 3}
+      ticks: 16
+      label: "\u5DE1\u6E38 \xB7 \u4E00"
+    - sprite: {fileID: 21300000, guid: ffda68c1fc03c4fe181d06bc494f99d1, type: 3}
+      ticks: 16
+      label: "\u5DE1\u6E38 \xB7 \u4E8C"
   - name: Shade_Break
     frames:
     - sprite: {fileID: 21300000, guid: bef0ba7b8c27348d183ddf4ad0b7865b, type: 3}
@@ -70,6 +144,52 @@ MonoBehaviour:
     - sprite: {fileID: 21300000, guid: 6f9ccab6cdea34f3d925a81a189db7ab, type: 3}
       ticks: 9
       label: "\u8D70 \xB7 \u62AC\u8D77"
+  - name: Shard_Break
+    frames:
+    - sprite: {fileID: 21300000, guid: 61431eb96e6fe4e44b4a7973b37718b3, type: 3}
+      ticks: 4
+      label: "\u88C2\u5F00"
+    - sprite: {fileID: 21300000, guid: c931599a54aee4dc1bed5e6b3036cdc4, type: 3}
+      ticks: 4
+      label: "\u88C2\u5F00"
+  - name: Shard_Fire
+    frames:
+    - sprite: {fileID: 21300000, guid: 8a35fc71edd154a58bfc6d2bd61925a8, type: 3}
+      ticks: 4
+      label: "\u5C04\u51FA"
+    - sprite: {fileID: 21300000, guid: 93b25c785fcb444bd9d693db39361acb, type: 3}
+      ticks: 14
+      label: "\u56DE\u4F4D"
+  - name: Shard_Float
+    frames:
+    - sprite: {fileID: 21300000, guid: c2779870da4b641d6a11609f1dec9bdd, type: 3}
+      ticks: 24
+      label: "\u60AC\u6D6E \xB7 \u4E00"
+    - sprite: {fileID: 21300000, guid: add0d831006e547ad8a81b4a4ab0ab2e, type: 3}
+      ticks: 24
+      label: "\u60AC\u6D6E \xB7 \u9AD8"
+    - sprite: {fileID: 21300000, guid: eed1d1b32bd0745518af4511efb2d750, type: 3}
+      ticks: 24
+      label: "\u60AC\u6D6E \xB7 \u4E8C"
+    - sprite: {fileID: 21300000, guid: a9da1c102a0f14e979f1f355e541c296, type: 3}
+      ticks: 24
+      label: "\u60AC\u6D6E \xB7 \u4F4E"
+  - name: Shard_Hit
+    frames:
+    - sprite: {fileID: 21300000, guid: d9349b536511f4a27a80386ad5cd2386, type: 3}
+      ticks: 4
+      label: "\u53D7\u51FB"
+  - name: Shard_Tell
+    frames:
+    - sprite: {fileID: 21300000, guid: 3dfeb0e4c008b452abf516e4685ecc06, type: 3}
+      ticks: 14
+      label: "\u6536\u62E2"
+    - sprite: {fileID: 21300000, guid: 63cf4abc2272149a19096f8413d896a8, type: 3}
+      ticks: 12
+      label: "\u6536\u7D27"
+    - sprite: {fileID: 21300000, guid: b97309a6dc6f14ca0b388dd3854dc938, type: 3}
+      ticks: 10
+      label: "\u4EAE\u8D77"
   sprites: []
   actor: {fileID: 2100000, guid: c3b7d778c4e844e638af3cafaae84493, type: 2}
   glow: {fileID: 2100000, guid: 47aba9ae82635499b8e6b014832540f8, type: 2}

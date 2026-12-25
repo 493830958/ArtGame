@@ -110,6 +110,26 @@ MonoBehaviour:
     - sprite: {fileID: 21300000, guid: 06e6af1af53af4a41beb4eaec8544f43, type: 3}
       ticks: 6
       label: "\u7AD9\u7A33"
+  - name: Hero_IdleBare
+    frames:
+    - sprite: {fileID: 21300000, guid: d93fc8d9e727e4ff8b2b63930a70d3b5, type: 3}
+      ticks: 14
+      label: "\u5438\u6C14"
+    - sprite: {fileID: 21300000, guid: 73ef82890286c4b6380474fe1fbb9a34, type: 3}
+      ticks: 14
+      label: "\u5438\u6EE1"
+    - sprite: {fileID: 21300000, guid: 0e407ee0a44bc42be94fd7f2328be0b3, type: 3}
+      ticks: 14
+      label: "\u547C\u6C14"
+    - sprite: {fileID: 21300000, guid: 7fdfc14e9be9549deaad1e49445170a6, type: 3}
+      ticks: 14
+      label: "\u6C89\u80A9"
+    - sprite: {fileID: 21300000, guid: 5e778cac4b56044b2876f301aa9f7229, type: 3}
+      ticks: 14
+      label: "\u6700\u4F4E"
+    - sprite: {fileID: 21300000, guid: 303aa54f3304a4e47bed495233c90cbc, type: 3}
+      ticks: 14
+      label: "\u56DE\u5347"
   - name: Hero_Idle
     frames:
     - sprite: {fileID: 21300000, guid: 4b63b90a0e0674afdb6fff920168a73b, type: 3}
@@ -130,6 +150,32 @@ MonoBehaviour:
     - sprite: {fileID: 21300000, guid: a15b4a23c5f4c40e1a19b9fac7fd6e4f, type: 3}
       ticks: 14
       label: "\u56DE\u5347"
+  - name: Hero_JumpBare
+    frames:
+    - sprite: {fileID: 21300000, guid: 296bdc9f420b34cf1be9ea75fdd48b94, type: 3}
+      ticks: 2
+      label: "\u538B\u7F29"
+    - sprite: {fileID: 21300000, guid: e0bdf1c240a164f9a9d921c1157c3bc3, type: 3}
+      ticks: 7
+      label: "\u8E6C\u8D77"
+    - sprite: {fileID: 21300000, guid: e665a506e00a548e986d62d464aa970a, type: 3}
+      ticks: 10
+      label: "\u4E0A\u5347"
+    - sprite: {fileID: 21300000, guid: e7876d30b3f6d473385ecda2537cdbc1, type: 3}
+      ticks: 8
+      label: "\u9876\u70B9\uFF08\u6EDE\u7A7A\uFF09"
+    - sprite: {fileID: 21300000, guid: abc5bd88d3e3c479a9fa996e6aaac408, type: 3}
+      ticks: 6
+      label: "\u8F6C\u843D"
+    - sprite: {fileID: 21300000, guid: cdd0e891881d34388b7abf1be6ec401d, type: 3}
+      ticks: 9
+      label: "\u4E0B\u843D"
+    - sprite: {fileID: 21300000, guid: 42d7d35a2487a4a7e90c9da3dc857609, type: 3}
+      ticks: 4
+      label: "\u843D\u5730"
+    - sprite: {fileID: 21300000, guid: 15532ac7dbc744ca2b2eb46e1a3a9183, type: 3}
+      ticks: 5
+      label: "\u56DE\u7A33"
   - name: Hero_Jump
     frames:
     - sprite: {fileID: 21300000, guid: df1812ff4d5a74b4989ed143058eaa84, type: 3}
@@ -156,6 +202,32 @@ MonoBehaviour:
     - sprite: {fileID: 21300000, guid: 0a45b09ef564d4fd8867870ce26ec57e, type: 3}
       ticks: 5
       label: "\u56DE\u7A33"
+  - name: Hero_RunBare
+    frames:
+    - sprite: {fileID: 21300000, guid: f8e277c47bdca46859c5aaae64480bc1, type: 3}
+      ticks: 3
+      label: "\u63A5\u89E6"
+    - sprite: {fileID: 21300000, guid: af6fde86da16848a881b1df361551929, type: 3}
+      ticks: 3
+      label: "\u4E0B\u538B"
+    - sprite: {fileID: 21300000, guid: 7db08015115df4c6396bc0d66eead83a, type: 3}
+      ticks: 3
+      label: "\u8E6C\u5730"
+    - sprite: {fileID: 21300000, guid: 4cb35d35def1a4245874f7df41940e9b, type: 3}
+      ticks: 3
+      label: "\u817E\u7A7A"
+    - sprite: {fileID: 21300000, guid: 701cb269b59b74e1d829d0cff0e6a49b, type: 3}
+      ticks: 3
+      label: "\u63A5\u89E6\uFF08\u6362\u811A\uFF09"
+    - sprite: {fileID: 21300000, guid: 4de0c41c8fcf04158acfdeb27f241ff2, type: 3}
+      ticks: 3
+      label: "\u4E0B\u538B"
+    - sprite: {fileID: 21300000, guid: 6aa7e4cdf988f42a597cc9b535ca6f35, type: 3}
+      ticks: 3
+      label: "\u8E6C\u5730"
+    - sprite: {fileID: 21300000, guid: 9c45d023c34194d98829b728d6726443, type: 3}
+      ticks: 3
+      label: "\u817E\u7A7A"
   - name: Hero_Run
     frames:
     - sprite: {fileID: 21300000, guid: 27b87f3deec634cfe8ec0546d9a9c31b, type: 3}
@@ -182,6 +254,14 @@ MonoBehaviour:
     - sprite: {fileID: 21300000, guid: b40b75deffa9843d8b07f844dc7338fe, type: 3}
       ticks: 3
       label: "\u817E\u7A7A"
+  - name: Hero_WakeBare
+    frames:
+    - sprite: {fileID: 21300000, guid: c1f9be9a7e37b46ef96974b2e43d0379, type: 3}
+      ticks: 22
+      label: "\u8349\u7A3F"
+    - sprite: {fileID: 21300000, guid: 4feeeb460323945d5a8e088895437baf, type: 3}
+      ticks: 14
+      label: "\u7070"
   - name: Hero_Wake
     frames:
     - sprite: {fileID: 21300000, guid: 5ad3f444e744d484bab4821aaed43f56, type: 3}
@@ -190,6 +270,26 @@ MonoBehaviour:
     - sprite: {fileID: 21300000, guid: 9b5f6e639f9fa447aa879f7f2ed0f2f0, type: 3}
       ticks: 14
       label: "\u7070"
+  - name: Hero_Whirl
+    frames:
+    - sprite: {fileID: 21300000, guid: afcf3529f407e4edf85b9f5cbfbeb9a9, type: 3}
+      ticks: 3
+      label: "\u538B\u8EAB"
+    - sprite: {fileID: 21300000, guid: be321045319f24a9996f73d53125c56f, type: 3}
+      ticks: 4
+      label: "\u65CB\u5165"
+    - sprite: {fileID: 21300000, guid: 9af95b4e2212a4969b36d6e6ec001194, type: 3}
+      ticks: 5
+      label: "\u65CB\u8F6C"
+    - sprite: {fileID: 21300000, guid: b84097f4206d44b62ac225d87cde5650, type: 3}
+      ticks: 5
+      label: "\u65CB\u51FA"
+    - sprite: {fileID: 21300000, guid: 61327addc0cca4219abd6c608b89d394, type: 3}
+      ticks: 7
+      label: "\u5239\u505C"
+    - sprite: {fileID: 21300000, guid: 8473198eb50c14e919428eec4a81ed5a, type: 3}
+      ticks: 4
+      label: "\u56DE\u7A33"
   sprites:
   - {fileID: 21300000, guid: 3e8677c1b142f41fb85b0dcb8e7e8cd3, type: 3}
   - {fileID: 21300000, guid: f054933c26b044806babc56030e39cef, type: 3}
@@ -201,15 +301,30 @@ MonoBehaviour:
   - {fileID: 21300000, guid: a261ae84ff297489c8a912efcb2d4170, type: 3}
   - {fileID: 21300000, guid: c4d414ac92f7245088b1f5c74993aca9, type: 3}
   - {fileID: 21300000, guid: 9781387eb7b904006a2ab851bd9d2f70, type: 3}
+  - {fileID: 21300000, guid: bcf4ef5885f874ee0969d8f16c67f387, type: 3}
+  - {fileID: 21300000, guid: 416ed8c963f8a4763a023b19987318ff, type: 3}
   - {fileID: 21300000, guid: 5519ae1d7db044f23914a554ff4065ad, type: 3}
   - {fileID: 21300000, guid: 7953a304f6f474080a3d9f00ded2949c, type: 3}
+  - {fileID: 21300000, guid: 8bc709a38b59b4356a82143ed4ade8e8, type: 3}
   - {fileID: 21300000, guid: d952de5786e044fdfb13b2f2d36c5409, type: 3}
   - {fileID: 21300000, guid: 5c29d23ec0dff4c7fbf18deacd40f67c, type: 3}
+  - {fileID: 21300000, guid: 3d2e5d8757437459ab6174652efd42b8, type: 3}
+  - {fileID: 21300000, guid: 2660573640aae4fd4b8acb1951a94e12, type: 3}
   - {fileID: 21300000, guid: 2e4b692ba459441fab945bb57eafd9d3, type: 3}
+  - {fileID: 21300000, guid: 4539fc2f6496a4813b4f26388145d29b, type: 3}
+  - {fileID: 21300000, guid: 0340293730031453793f8631768af559, type: 3}
+  - {fileID: 21300000, guid: a3587d8de3b224542b2894d435b6b74b, type: 3}
+  - {fileID: 21300000, guid: e39d9a982b4564ef29195862cb7203a0, type: 3}
+  - {fileID: 21300000, guid: 46f2538e4e2424a86aacf2b3a5b0a03a, type: 3}
+  - {fileID: 21300000, guid: 5fbcae9034cc043268ff2a3fba75e1c1, type: 3}
+  - {fileID: 21300000, guid: 9b3f804c69b514d37a1249eaaf3c0add, type: 3}
+  - {fileID: 21300000, guid: 4ec6e770c354240e08272a178f093f5c, type: 3}
+  - {fileID: 21300000, guid: f4ec05b72a2c54e78acc4c4296aab65d, type: 3}
   - {fileID: 21300000, guid: 03c2d69ba91884e9092970577c013364, type: 3}
   - {fileID: 21300000, guid: 9ffb6dbf00cd44977b3a494de2a72491, type: 3}
   - {fileID: 21300000, guid: ffc5c1db005674d7c94b61dde5fd506a, type: 3}
   - {fileID: 21300000, guid: 01d5d4815a4bd4651b54d57e744869d1, type: 3}
+  - {fileID: 21300000, guid: f052f2406cdfc4a4ca7016924184ccaf, type: 3}
   - {fileID: 21300000, guid: aba60457515cc4d49ae8c43447744943, type: 3}
   - {fileID: 21300000, guid: 16722d859e988417d846dbdafacf78de, type: 3}
   - {fileID: 21300000, guid: 0c2ca307bb7dc4d8ca38520834008074, type: 3}
@@ -224,6 +339,21 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 4b383f9fa808c498c9777ccdc5506dc3, type: 3}
   - {fileID: 21300000, guid: 111c4e26daad44751a9a03317bb86916, type: 3}
   - {fileID: 21300000, guid: 31355434335124b7d9561289aa7a913c, type: 3}
+  - {fileID: 21300000, guid: 81f21e75dfb9046839e7b8b3116d3972, type: 3}
+  - {fileID: 21300000, guid: 714a8094fb4f04e0f98fb4087b6173f7, type: 3}
+  - {fileID: 21300000, guid: 1f685837d1f634968a082249d7ab30c5, type: 3}
+  - {fileID: 21300000, guid: 62608dbde9f9a43e597e8f5b687ae1f5, type: 3}
+  - {fileID: 21300000, guid: f0d3ed3d459bb457384fc28f7dd536fe, type: 3}
+  - {fileID: 21300000, guid: 64070bcf4c4354041b494eb3cc4b02b9, type: 3}
+  - {fileID: 21300000, guid: 45d3555b2f081446f82d24eb44ad6e6d, type: 3}
+  - {fileID: 21300000, guid: c83a84a34f0b04e7da2dbd75af366aa1, type: 3}
+  - {fileID: 21300000, guid: 64df019bf703440ababaf7b9d8c7095c, type: 3}
+  - {fileID: 21300000, guid: aa56336c090ab4f46bdffa833e201aa1, type: 3}
+  - {fileID: 21300000, guid: d4680866adb6f415bbde42f3fc8f7801, type: 3}
+  - {fileID: 21300000, guid: c024312cdd8f5476ca1f31786dfd998c, type: 3}
+  - {fileID: 21300000, guid: 96b0cdf0210cc49b59019063d7e1af7b, type: 3}
+  - {fileID: 21300000, guid: 50c4c0ee1994c487faa9aa2552fac9b7, type: 3}
+  - {fileID: 21300000, guid: 03c5f9a087eb2428191df70095ca2c22, type: 3}
   actor: {fileID: 2100000, guid: c3b7d778c4e844e638af3cafaae84493, type: 2}
   glow: {fileID: 2100000, guid: 47aba9ae82635499b8e6b014832540f8, type: 2}
   painted: {fileID: 2100000, guid: 0130ac224c93b4cd080d4f20013c3ae5, type: 2}
