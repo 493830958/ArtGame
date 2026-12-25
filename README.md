@@ -59,7 +59,7 @@ Tools/ArtExport/         从设定稿导出透明素材
 python3 Tools/ArtExport/export_actors.py
 ```
 
-导出主角、挥击特效和窗影；后面加 `hero`、`skill`、`hurt`、`shade` 可以只导一组。
+导出主角、挥击特效、窗影、涡卷和碎星；后面加 `hero`、`skill`、`hurt`、`shade`、`foes` 可以只导一组。
 
 ```bash
 python3 Tools/ArtExport/export_village.py
@@ -67,6 +67,12 @@ python3 Tools/ArtExport/export_village.py
 
 导出①②村庄的天空、背景、房子和道具；后面加任务名的一部分（如 `job_house`）可以只导一类。
 
-`export_art.py` 是旧版细线条素材的脚本，③到⑦段和其余敌人还在用它导出的图。**不要整个重跑**，会用旧图盖掉已经换好的素材。
+```bash
+python3 Tools/ArtExport/export_hills.py
+```
+
+导出③山丘的天空、远景、草坡、云台和气流。
+
+`export_art.py` 是旧版细线条素材的脚本，④到⑦段（含树怪）还在用它导出的图。**不要整个重跑**，会用旧图盖掉已经换好的素材。
 
 之后在 Unity 里执行菜单“ArtGame / 重建公共素材库”和“ArtGame / 01 星月夜 / 重建素材库”。

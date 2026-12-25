@@ -1,18 +1,19 @@
-"""把定稿的大笔触主角、颜料特效、窗影导出成 Unity 用的帧图。只读取 概念图/，不修改它。
-用法：python3 export_actors.py [hero|skill|hurt|shade …]    不带参数则全部导出。
+"""把定稿的大笔触主角、颜料特效、窗影、涡卷、碎星导出成 Unity 用的帧图。只读取 概念图/，不修改它。
+用法：python3 export_actors.py [hero|skill|hurt|shade|foes …]    不带参数则全部导出。
 阶段编号（index）和时长（ticks）与旧片段完全一致，sub 是同一阶段里的细分图，只影响显示，不影响判定。"""
 import sys, os, subprocess, time
 sys.dont_write_bytecode = True
 from paintout import *
 MODE = sys.argv[1] if len(sys.argv) > 1 else ''
-if len(sys.argv) != 2 or MODE not in ('hero', 'skill', 'hurt', 'shade'):      # skill 和 hurt 会改动同一份绑定程序，必须分进程
+if len(sys.argv) != 2 or MODE not in ('hero', 'skill', 'hurt', 'shade', 'foes'):      # skill 和 hurt 会改动同一份绑定程序，必须分进程
     if __name__ == '__main__':
-        for m in sys.argv[1:] or ('hero', 'skill', 'hurt', 'shade'): subprocess.check_call([sys.executable, os.path.abspath(__file__), m])
+        for m in sys.argv[1:] or ('hero', 'skill', 'hurt', 'shade', 'foes'): subprocess.check_call([sys.executable, os.path.abspath(__file__), m])
     sys.exit()
 sys.path.insert(0, ROOT + '/主角标准'); H1 = 1.6 * PPU
 from multiprocessing import Pool
 
 if MODE == 'shade': sys.path.insert(0, ROOT + '/窗影标准'); import fight, shade as sd; import act, rig, prev
+elif MODE == 'foes': sys.path[:0] = [ROOT + '/涡卷与碎星标准']; import foes, duel, act, rig, prev
 elif MODE == 'skill': import skill, act, rig, prev; foes = sys.modules['foes']; d0 = skill.d0
 elif MODE == 'hurt':
     import hurt, act, rig, prev, foes
@@ -47,7 +48,7 @@ CLIPS = dict(
     skill=dict(Dash=([2, 4, 5, 5, 4], lambda t: skill.dash(t), 2), DashEnd=([4], lambda t: skill.dash(20 + t), 2), Cast=([5, 3, 5, 7], lambda t: skill.cast(t), 1), CastEnd=([8], lambda t: skill.cast(20 + t), 2),
         Whirl=([3, 4, 5, 5, 7, 4], lambda t: skill.whirl(t), 1), WhirlEnd=([2], lambda t: skill.whirl(28 + t), 1)) if MODE == 'skill' else {},
     hurt=dict(Hurt=([3, 8, 5, 6], '受伤', 1), HurtEnd=([9], '受伤+22', 2), Down=([4, 14, 16, 8, 18, 24], '倒下', 2), Wake=([22, 14], '醒来', 2), WakeBare=([22, 14], '醒来空手', 2)),
-    shade={})[MODE]
+    shade={}, foes={})[MODE]
 sm = lambda a: np.clip(a, 0, 1) ** 2 * (3 - 2 * np.clip(a, 0, 1))
 def wake_layers(name, t):
     if not name.startswith('醒来'): return _layers(name, t)
@@ -126,10 +127,62 @@ def shade_jobs():
         for i, n in enumerate(T): J += [(job_shade, c, i, j, t0 + j * step, n) for j in range((n + step - 1) // step)]; t0 += n
     return J
 
+# ------------------------------------------------------------ 涡卷、碎星
+A60 = .8 / .764; TAU = 2 * np.pi      # 巡游走半步转过的角度；预兆从这个角度开始打转
+if MODE == 'foes':
+    ck, sk = foes.ckp, foes.skp; _halo = foes.halo
+    def keyed(keys, ph, hit=lambda t: 0.):
+        C = foes.tr(keys); return lambda t: dict(C(t), ph=ph(t), hit=float(hit(t)))
+    def curl_roll(t): return dict(ck(5), ph=A60 + TAU * t / 32, hit=0.)
+    DZ0 = -.9; dizzy = keyed([(0, ck(11)), (12, ck(12)), (24, ck(11))], lambda t: DZ0 + .10 * np.sin(t / 12 * np.pi))
+    CURL = dict(        # 阶段时长、取姿势、每隔几帧一张
+        Walk=([192], keyed([(16 * i, ck(i % 2)) for i in range(13)], lambda t: TAU * t / 192), 4),      # 正好滚完一圈；游戏里按走过的距离取图，脚下不打滑
+        Tell=([10, 14, 12], lambda t: duel.curlK(32 + t), 1), Roll=([8] * 4, curl_roll, 1),
+        Bump=([4], lambda t: duel.curlK(duel.TH + t), 1), Rebound=([10], lambda t: duel.curlK(duel.TH + 4 + t), 1), Dizzy=([12, 12], dizzy, 2),
+        Recover=([14], keyed([(0, ck(12)), (7, ck(13)), (14, ck(0))], lambda t: DZ0 * (1 - t / 14)), 1),
+        Stop=([14], keyed([(0, ck(5)), (5, ck(3, a0=.5)), (10, ck(2)), (14, ck(0))], lambda t: A60 + (TAU - A60) * (1 - (1 - t / 14) ** 2)), 1),
+        Deflect=([8], keyed([(0, ck(0)), (2, ck(14, sx=.90, sy=1.06)), (8, ck(0))], lambda t: .35 * np.sin(t / 8 * np.pi)), 1),
+        Hit=([8], keyed([(0, ck(12)), (1.8, ck(15)), (8, ck(11))], lambda t: DZ0 - .1 * np.sin(t / 8 * np.pi), lambda t: 1), 1), Break=([48], None, 2))
+    def star_fire(t): K = duel.starK(84 + t); w = np.clip((t - 4) / 14, 0, 1); K['rot'] += w * w * (3 - 2 * w) * (TAU / 3 - 1.6); return dict(K, dy=0., aim=0., hit=0.)
+    def star_float(t): K = foes.tr([(24 * i, sk(i % 4)) for i in range(5)])(t); return dict(K, dy=0., hit=0.)
+    SHARD = dict(Float=([24] * 4, star_float, 3), Tell=([14, 12, 10], lambda t: dict(duel.starK(48 + t), dy=0., aim=0., hit=0.), 1), Fire=([4, 14], star_fire, 1),
+        Hit=([10], keyed([(0, sk(0)), (1.6, sk(9, rot=.25)), (6, sk(9, rot=.2, off=.2)), (10, sk(0))], lambda t: 0., lambda t: t < 8), 1), Break=([16], None, 1))
+def job_curl(tag, i, j, t, n):
+    f = CURL[tag][1]; W, H, OX, GY = 1300, 700, 650, 560; cv = Cv(W, H, OX, GY, foes.R_U * PPU); cv.m = 1
+    if tag == 'Break':
+        foes.uncoil(cv, t / 8); cv.k = PPU * cv.ss
+        if t > 4: foes.drops(cv, (t - 4) / 60, (0, .35), 12, 26, (1.6, 5.0), (1.1, .22), 0., 20., (.06, .15))
+    else:
+        foes.halo = (lambda cv, c, r, f, g=0., floor=False: _halo(cv, c, r, f, g / .35, floor)) if tag == 'Roll' else _halo      # 光圈也要正好转完一圈，循环才接得上
+        if tag == 'Roll':
+            for q, (h, l) in enumerate(((1.72, 1.0), (1.15, 1.5), (.62, 1.2), (.18, .8))): z = np.linspace(0, 1, 8); foes.ribbon(cv, foes.fade(foes.slick('gr2', foes.GREY, 24), .85), np.c_[-(1.16 + .05 * q + l * (1 - z)), h + .03 * np.sin(z * 5 + q + t * TAU / 16)], .045 * z ** .6 + .004)
+        foes.draw_curl(cv, f(t))
+    return [save(LEVEL, 'Curl_%s_%02d' % (tag, i) + ('_%d' % j if j else ''), cut(cv), PPU, OX, GY, clip='Curl_' + tag, index=i, sub=j, ticks=n)]
+def job_shard(tag, i, j, t, n):
+    W = 640; cv = Cv(W, W, W // 2, W // 2, foes.K_U * PPU); cv.m = 1
+    if tag == 'Break': foes.star_break(cv, t / 9)
+    else: foes.draw_star(cv, SHARD[tag][1](t), 0.)
+    return [save(LEVEL, 'Shard_%s_%02d' % (tag, i) + ('_%d' % j if j else ''), cut(cv), PPU, W // 2, W // 2, clip='Shard_' + tag, index=i, sub=j, ticks=n)]
+def job_aim(j):
+    """瞄准线：一段段金色短笔触，从星边往外长；最远 2.7 单位，和原来的提示距离一样"""
+    cv = Cv(640, 80, 40, 40, foes.K_U * PPU); L = np.interp(j, [0, 21], [.45, 3.55]); k = 0
+    while .95 + k * .42 < .95 + L:
+        a = .95 + k * .42; b = min(a + .30, .95 + L); k += 1
+        if b - a > .05: foes.ribbon(cv, foes.tx('arc', 'gold'), [np.array([a + (b - a) * z, 0.]) for z in np.linspace(0, 1, 4)], .050)
+    return [save(LEVEL, 'Shard_Aim_00' + ('_%d' % j if j else ''), cut(cv), PPU, 40, 40, margin=4, clip='Shard_Aim', index=0, sub=j, ticks=22)]
+def job_spike(): cv = Cv(300, 100, 150, 50, PPU); foes.FAN = (0,); foes.spikes(cv, 0., 0., -9., .50); return [save(LEVEL, 'Spike', cut(cv), PPU, 150, 50, margin=4)]
+def foes_jobs():
+    J = [(job_aim, j) for j in range(22)] + [(job_spike,)]
+    for g, D in ((job_curl, CURL), (job_shard, SHARD)):
+        for c, (T, f, step) in D.items():
+            t0 = 0
+            for i, n in enumerate(T): J += [(g, c, i, j, t0 + j * step, n) for j in range((n + step - 1) // step)]; t0 += n
+    return J
+
 def run(j): return j[0](*j[1:])
 if __name__ == '__main__':
-    t0 = time.time(); J = shade_jobs() if MODE == 'shade' else hero_jobs() + fx_jobs()
+    t0 = time.time(); J = shade_jobs() if MODE == 'shade' else foes_jobs() if MODE == 'foes' else hero_jobs() + fx_jobs()
     with Pool(6) as P: R = sum(P.map(run, J, 2), [])
-    done = {e.get('clip') for e in R} - {None}; stale = {'hero': ('Slash_',), 'skill': ('CastArc_', 'WhirlFx_')}.get(MODE, ())
-    manifest(LEVEL if MODE == 'shade' else COMMON, R, lambda e: e.get('clip') in done or not e.get('clip') and e['name'].startswith(stale) if stale else e.get('clip') in done)
+    done = {e.get('clip') for e in R} - {None}; stale = {'hero': ('Slash_',), 'skill': ('CastArc_', 'WhirlFx_'), 'foes': ('Aim',)}.get(MODE, ())
+    manifest(LEVEL if MODE in ('shade', 'foes') else COMMON, R, lambda e: e.get('clip') in done or not e.get('clip') and e['name'].startswith(stale) if stale else e.get('clip') in done)
     print(MODE, len(R), '张', '%.0f 秒' % (time.time() - t0))

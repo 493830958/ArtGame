@@ -17,10 +17,10 @@ namespace ArtGame.StarryNight
         public bool Open => Current == State.Bump || Current == State.Rebound || Current == State.Dizzy || Current == State.Hit;
         public Rect HitRect => Alive && Current != State.Rise ? new Rect(pos.x - .85f, pos.y, 1.7f, 1.6f) : new Rect(-9999, -9999, 0, 0);
         static readonly Vector2 Size = new Vector2(1.3f, 1.45f);
-        ClipLibrary lib; SpriteAnim anim; MaterialPropertyBlock mpb; int t, gap = 30, flash, homeDir = -1, dizzyLeft; float vy, homeX, rolled; bool ready, landedHit;
+        ClipLibrary lib; SpriteAnim anim; int t, gap = 30, homeDir = -1, dizzyLeft; float vy, homeX, rolled, turn; bool ready, landedHit;
 
         void Awake() { Hp = maxHp; }
-        void Init() { ready = true; lib = Game.I.levelLib; anim = new SpriteAnim(body); mpb = new MaterialPropertyBlock(); homeX = pos.x; Enter(startAwake ? State.Walk : State.Rise); }
+        void Init() { ready = true; lib = Game.I.levelLib; anim = new SpriteAnim(body); homeX = pos.x; Enter(startAwake ? State.Walk : State.Rise); }
 
         void Enter(State s)
         {
@@ -33,8 +33,8 @@ namespace ArtGame.StarryNight
                 case State.Bump: anim.Play(lib.Clip("Curl_Bump")); Sfx.PlayAt("Crash", pos); Game.I.cam.Shake(.14f, 9); Fx.Burst(pos + new Vector2(Facing * .8f, .7f), 6, .6f, false); break;
                 case State.Rebound: anim.Play(lib.Clip("Curl_Rebound")); dizzyLeft = dizzyTicks; break;
                 case State.Dizzy: anim.Play(lib.Clip("Curl_Dizzy"), true); break;
-                case State.Recover: case State.Stop: anim.Play(lib.Clip("Curl_Recover")); gap = attackGap; break;
-                case State.Deflect: anim.Play(lib.Clip("Curl_Deflect")); break;
+                case State.Recover: case State.Stop: anim.Play(lib.Clip(s == State.Stop ? "Curl_Stop" : "Curl_Recover")); turn = 0; gap = attackGap; break;
+                case State.Deflect: turn = 0; anim.Play(lib.Clip("Curl_Deflect")); break;
                 case State.Hit: anim.Play(lib.Clip("Curl_Hit")); break;
                 case State.Dying: anim.Play(lib.Clip("Curl_Hit")); break;
             }
@@ -43,7 +43,7 @@ namespace ArtGame.StarryNight
         public override void Tick()
         {
             if (!ready) Init();
-            if (gap > 0) gap--; if (flash > 0) flash--; if (dizzyLeft > 0 && Open) dizzyLeft--;
+            if (gap > 0) gap--; if (dizzyLeft > 0 && Open) dizzyLeft--;
             var p = Game.I.player; float dx = p.pos.x - pos.x, vx = 0; int dir = dx >= 0 ? 1 : -1; bool roll = false;
             switch (Current)
             {
@@ -69,16 +69,16 @@ namespace ArtGame.StarryNight
                 case State.Deflect: if (anim.Done) Enter(State.Walk); break;
                 case State.Hit: if (anim.Done) Enter(dizzyLeft > 0 ? State.Dizzy : State.Walk); break;
                 case State.Dying:
-                    if (t == 6) { Sfx.PlayAt("Break", pos); body.sprite = lib.Clip("Curl_Break").frames[0].sprite; Game.I.world.Reveal(pos + Vector2.up, 3.4f, .7f); }
-                    if (t == 10) body.sprite = lib.Clip("Curl_Break").frames[1].sprite;
-                    if (t == 13) Fx.Burst(pos + new Vector2(0, .8f), 16, 1.1f);
+                    if (t == 6) { Sfx.PlayAt("Break", pos); body.enabled = false; Fx.Play(lib, "Curl_Break", pos, Facing, 13, null, null, 90, 40);      // 卷紧的一笔贴着地松开，化成颜料，再慢慢淡掉
+                        Game.I.world.Reveal(pos + Vector2.up, 3.4f, .7f); }
                     if (t >= 15) { Destroy(gameObject); gameObject.SetActive(false); return; }
                     break;
             }
             if (vx != 0 && Mover.GroundBelow(pos.x + Mathf.Sign(vx) * .5f + vx / 60f, pos.y) < pos.y - .5f) { vx = 0; if (roll) Enter(State.Stop); }     // 不会滚下悬崖
-            vy = Mathf.Max(vy - 1f, -20); var m = Mover.Move(ref pos, Size, new Vector2(vx / 60f, vy / 60f), false, .4f); if (m.grounded) vy = 0;
+            float px = pos.x; vy = Mathf.Max(vy - 1f, -20); var m = Mover.Move(ref pos, Size, new Vector2(vx / 60f, vy / 60f), false, .4f); if (m.grounded) vy = 0;
             if (roll && Current == State.Roll && m.hitX) Enter(State.Bump);
-            if (Current != State.Dying && Current != State.Rise) anim.Tick(); t++;
+            if (Current == State.Walk) { turn = Mathf.Repeat(turn + Mathf.Max(0, (pos.x - px) * Facing) * 40 + (vx == 0 ? .35f : 0), 192); anim.HoldAt(lib.Clip("Curl_Walk"), 0, turn); }      // 按走过的距离转，不打滑；一圈 4.8 单位
+            else if (Current != State.Dying && Current != State.Rise) anim.Tick(); t++;
         }
 
         public bool TakeHit(int dmg, int dir, HitKind kind = HitKind.Melee)
@@ -90,7 +90,7 @@ namespace ArtGame.StarryNight
                 if (Current == State.Walk || Current == State.Recover || Current == State.Stop) Enter(State.Deflect);
                 return false;
             }
-            Hp -= dmg; flash = 4; Fx.Burst(pos + new Vector2(-dir * .3f, .8f), 4, .55f);
+            Hp -= dmg; Fx.Burst(pos + new Vector2(-dir * .3f, .8f), 4, .55f);
             if (Hp <= 0) { Game.I.HitStop(5); Enter(State.Dying); } else if (Current != State.Roll && Current != State.Tell) Enter(State.Hit);
             return true;
         }
@@ -99,7 +99,6 @@ namespace ArtGame.StarryNight
         {
             base.Sync(a); if (!ready) { body.color = Color.clear; return; }
             body.flipX = Facing < 0; float rise = Current == State.Rise ? Mathf.SmoothStep(0, 1, t / (float)riseTicks) : 1; body.transform.localScale = new Vector3(1, Mathf.Max(.02f, rise), 1); body.color = new Color(1, 1, 1, rise);
-            body.GetPropertyBlock(mpb); mpb.SetFloat("_Flash", flash > 0 ? .16f : 0); body.SetPropertyBlock(mpb);
         }
     }
 }

@@ -11,10 +11,10 @@ namespace ArtGame.StarryNight
         public int Hp { get; private set; }
         public bool Alive => Current != State.Dying; public bool Attacking => Current == State.Tell;
         public Rect HitRect => Alive ? new Rect(pos.x - .7f, pos.y - .7f, 1.4f, 1.4f) : new Rect(-9999, -9999, 0, 0);
-        ClipLibrary lib; SpriteAnim anim; MaterialPropertyBlock mpb; Vector2 home, off, vel; float aim; int t, wait = 60, bob, flash; bool ready, locked;
+        ClipLibrary lib; SpriteAnim anim; Vector2 home, off, vel; float aim; int t, wait = 60, bob; bool ready, locked;
 
         void Awake() { Hp = maxHp; foreach (var a in aims) a.enabled = false; }
-        void Init() { ready = true; lib = Game.I.levelLib; anim = new SpriteAnim(body); mpb = new MaterialPropertyBlock(); home = pos; bob = (int)(Mathf.Abs(pos.x) * 37) % 96; wait = 50 + bob / 2; Enter(State.Float); }
+        void Init() { ready = true; lib = Game.I.levelLib; anim = new SpriteAnim(body); home = pos; bob = (int)(Mathf.Abs(pos.x) * 37) % 96; wait = 50 + bob / 2; Enter(State.Float); }
         void Enter(State s)
         {
             Current = s; t = 0; if (s != State.Tell) locked = false;
@@ -30,7 +30,7 @@ namespace ArtGame.StarryNight
         public override void Tick()
         {
             if (!ready) Init();
-            if (wait > 0) wait--; if (flash > 0) flash--; bob++; var p = Game.I.player; var c = p.pos + Vector2.up * .8f;
+            if (wait > 0) wait--; bob++; var p = Game.I.player; var c = p.pos + Vector2.up * .8f;
             switch (Current)
             {
                 case State.Float: if (wait <= 0 && Vector2.Distance(c, pos) < range && p.Current != Player.State.Down && Foes.Attacking < 2) Enter(State.Tell); break;
@@ -44,9 +44,8 @@ namespace ArtGame.StarryNight
                 case State.Fire: if (anim.Done) Enter(State.Float); break;
                 case State.Hit: if (t >= 10) Enter(State.Float); break;
                 case State.Dying:
-                    if (t == 5) { Sfx.PlayAt("Break", pos); body.sprite = lib.Clip("Shard_Break").frames[0].sprite; Game.I.world.Reveal(pos, 3.4f, .7f); }
-                    if (t == 9) body.sprite = lib.Clip("Shard_Break").frames[1].sprite;
-                    if (t == 11) Fx.Burst(pos, 14, 1f);
+                    if (t == 5) { Sfx.PlayAt("Break", pos); body.enabled = false; Fx.Play(lib, "Shard_Break", pos, 1, 13); Game.I.world.Reveal(pos, 3.4f, .7f); }
+                    if (t == 11) Fx.Burst(pos, 14, 1f, false);
                     if (t >= 13) { Destroy(gameObject); gameObject.SetActive(false); return; }
                     break;
             }
@@ -57,7 +56,7 @@ namespace ArtGame.StarryNight
         public bool TakeHit(int dmg, int dir, HitKind kind = HitKind.Melee)
         {
             if (!ready || !Alive) return false;
-            Hp -= dmg; flash = 4; vel += new Vector2(dir * 5f, 1f); Fx.Burst(pos, 4, .55f); wait = Mathf.Max(wait, 40);
+            Hp -= dmg; vel += new Vector2(dir * 5f, 1f); Fx.Burst(pos, 4, .55f); wait = Mathf.Max(wait, 40);
             if (Hp <= 0) { Game.I.HitStop(4); Enter(State.Dying); } else Enter(State.Hit);
             return true;
         }
@@ -65,8 +64,7 @@ namespace ArtGame.StarryNight
         public override void Sync(float a)
         {
             base.Sync(a); if (!ready) return;
-            body.GetPropertyBlock(mpb); mpb.SetFloat("_Flash", flash > 0 ? .16f : 0); body.SetPropertyBlock(mpb);
-            for (int i = 0; i < aims.Length; i++) { bool on = Current == State.Tell && locked; aims[i].enabled = on; if (on) { aims[i].transform.localRotation = Quaternion.Euler(0, 0, aim + (i - 1) * spread); aims[i].transform.localScale = new Vector3(Mathf.Lerp(.6f, 2.2f, (t - 14) / 22f), .7f, 1); aims[i].color = new Color(1, 1, 1, .35f + .4f * (t - 14) / 22f); } }
+            for (int i = 0; i < aims.Length; i++) { bool on = Current == State.Tell && locked; aims[i].enabled = on; if (on) { aims[i].transform.localRotation = Quaternion.Euler(0, 0, aim + (i - 1) * spread); aims[i].sprite = Game.I.levelLib.Clip("Shard_Aim").At(t - 14); aims[i].color = new Color(1, 1, 1, .6f + .4f * (t - 14) / 22f); } }
         }
     }
 

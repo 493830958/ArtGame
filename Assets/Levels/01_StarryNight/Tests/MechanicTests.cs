@@ -63,14 +63,16 @@ namespace ArtGame.StarryNight.Tests
             Ready(); Put(5.4f); Foe<WindowShade>(2.3f); Run(600); Assert.AreEqual(p.maxHp, p.Hp); yield return null;
         }
 
+        int shot;
         [UnityTest] public IEnumerator 涡卷_正面弹开_撞墙后露出破绽()
         {
             Ready(); Put(109.2f, 3); var c = Foe<Curl>(6f); int n = 0; while (c.Current != Curl.State.Tell && n++ < 300) Run(1); yield return Shot("t_curl_tell");
             Assert.IsFalse(c.TakeHit(1, -c.Facing), "正面攻击应当被弹开"); Assert.AreEqual(6, c.Hp);
-            n = 0; while (c.Current != Curl.State.Roll && n++ < 120) Run(1); Assert.AreEqual(Curl.State.Roll, c.Current);
+            n = 0; while (c.Current != Curl.State.Roll && n++ < 120) Run(1); Assert.AreEqual(Curl.State.Roll, c.Current); yield return Shot("t_curl_roll");
             n = 0; while (c.Current == Curl.State.Roll && n++ < 200) { bool near = c.pos.x - p.pos.x < 3.2f && c.pos.x > p.pos.x; Do(new InputFrame { jump = near && p.Grounded, jumpHeld = true }); }
             Assert.AreEqual(p.maxHp, p.Hp, "可以跳过去"); n = 0; while (c.Current != Curl.State.Dizzy && n++ < 120) Run(1); Assert.AreEqual(Curl.State.Dizzy, c.Current, "撞上石墙应当晕眩"); yield return Shot("t_curl_dizzy");
-            Assert.IsTrue(c.TakeHit(1, 1)); Assert.IsTrue(c.TakeHit(1, -1), "晕眩时哪个方向都能打"); Assert.AreEqual(4, c.Hp);
+            Assert.IsTrue(c.TakeHit(1, 1)); Assert.IsTrue(c.TakeHit(1, -1), "晕眩时哪个方向都能打"); Assert.AreEqual(4, c.Hp); yield return Shot("t_curl_hit");
+            while (c.Alive) c.TakeHit(1, 1); foreach (int k in new[] { 10, 10, 20, 30 }) { Run(k); yield return Shot("t_curl_break" + (shot += k)); }
         }
 
         [UnityTest] public IEnumerator 涡卷_旋风冲刺能从正面打穿()
@@ -81,7 +83,7 @@ namespace ArtGame.StarryNight.Tests
         [UnityTest] public IEnumerator 碎星_一次齐射最多受一次伤_三下打碎()
         {
             Ready(); Put(104.8f, 55.05f); Run(5); ClearFoes(); var s = Foe<ShardStar>(-5, 1.4f); int n = 0; while (s.Current != ShardStar.State.Fire && n++ < 400) { Run(1); if (s.Current == ShardStar.State.Tell && n % 60 == 0) yield return Shot("t_shard_tell"); }
-            Run(20); yield return Shot("t_spikes"); Run(60); Assert.AreEqual(4, p.Hp, "三道光刺只应扣一点"); for (int i = 0; i < 3; i++) s.TakeHit(1, 1); Assert.IsFalse(s.Alive); Run(60); Assert.IsTrue(!s || !s.gameObject.activeSelf);
+            Run(20); yield return Shot("t_spikes"); Run(60); Assert.AreEqual(4, p.Hp, "三道光刺只应扣一点"); for (int i = 0; i < 3; i++) s.TakeHit(1, 1); Assert.IsFalse(s.Alive); Run(12); yield return Shot("t_shard_break"); Run(48); Assert.IsTrue(!s || !s.gameObject.activeSelf);
         }
 
         [UnityTest] public IEnumerator 栅栏挡路_冲刺撞开()
