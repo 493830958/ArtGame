@@ -15,7 +15,7 @@ namespace ArtGame.StarryNight.EditorTools
     public static class StarryNightBuilder
     {
         const string Root = "Assets/Levels/01_StarryNight", ScenePath = Root + "/Scenes/StarryNight.unity", Prefabs = Root + "/Prefabs/";
-        static ClipLibrary lib, levelLib; static Material painted, skyVillage, skyHill, townLit, skyMoon, skyHigh, skyBoss, panoMat, bossFar; static GameObject shade, curl, shard;
+        static ClipLibrary lib, levelLib; static Material painted, skyVillage, skyHill, townLit, skyMoon, skyHigh, skyBoss, panoMat; static GameObject shade, curl, shard;
 
         [MenuItem("ArtGame/01 星月夜/重建素材库")] public static void BuildLibraryMenu() { BuildLibrary(); }
 
@@ -49,8 +49,7 @@ namespace ArtGame.StarryNight.EditorTools
         static void BuildLibrary()
         {
             lib = ArtKit.Library(ArtKit.Common, "CommonClips"); levelLib = ArtKit.Library(Root, "StarryNightClips"); painted = lib.painted;
-            skyHill = Flow("PaintedSkyHill", "SkyHillFlow", .010f, .028f); skyVillage = Flow("PaintedSkyVillage", "SkyVillageFlow", .0108f, .028f); townLit = Mat("PaintedTownLit", m => m.SetFloat("_Late", 1)); skyMoon = Flow("PaintedSkyMoon", "SkyMoonFlow", .0082f, .0090f); skyHigh = Flow("PaintedSkyHigh", "SkyHighFlow", .0076f, .0171f); skyBoss = Flow("PaintedSkyBoss", "SkyBossFlow"); panoMat = Flow("PaintedPano", "PanoFlow", 0, 0);
-            bossFar = Mat("PaintedBossFar", m => { m.SetFloat("_Fog", .30f); m.SetColor("_FogColor", new Color(.12f, .22f, .45f)); });
+            skyHill = Flow("PaintedSkyHill", "SkyHillFlow", .010f, .028f); skyVillage = Flow("PaintedSkyVillage", "SkyVillageFlow", .0108f, .028f); townLit = Mat("PaintedTownLit", m => m.SetFloat("_Late", 1)); skyMoon = Flow("PaintedSkyMoon", "SkyMoonFlow", .0082f, .0090f); skyHigh = Flow("PaintedSkyHigh", "SkyHighFlow", .0076f, .0171f); skyBoss = Flow("PaintedSkyBoss", "SkyBossFlow", .0109f, .0262f); panoMat = Flow("PaintedPano", "PanoFlow", 0, 0);
             AssetDatabase.SaveAssets();
         }
 
@@ -80,12 +79,6 @@ namespace ArtGame.StarryNight.EditorTools
         static Transform Group(string n) => new GameObject(n).transform;
         static Rect R(float x0, float x1, float y0, float y1) => Rect.MinMaxRect(x0, y0, x1, y1);
 
-        /// <summary>按图宽自动算出视差系数，保证镜头在 mid±travel/2 之间走动时都铺得满。</summary>
-        static Parallax Layer(Transform parent, string n, Material m, int order, float y, float mid, float travel, float refY, float fy = .82f, bool cover = false)
-        {
-            var r = Child(parent, n, Spr(n), new Vector2(mid, y), order, m); var p = r.gameObject.AddComponent<Parallax>();
-            p.factor = Mathf.Clamp((r.sprite.bounds.size.x - 24f) / travel, .03f, .8f); p.factorY = cover ? .06f : fy; p.home = new Vector2(mid, y); p.refCam = new Vector2(mid, refY); p.cover = cover; return p;
-        }
         /// <summary>视差比例直接给定的一层；图宽在导出时已按比例算够，走到两端也不露底。</summary>
         static SpriteRenderer Far(Transform parent, string n, Material m, int order, float x, float y, float factor, float refY, float fy = .82f, bool cover = false)
         {
@@ -129,11 +122,6 @@ namespace ArtGame.StarryNight.EditorTools
         [Serializable] class TerrainItem { public string name; public float x0, step; public float[] h; }
         [Serializable] class TerrainFile { public TerrainItem[] items; }
         static readonly Dictionary<string, HeightGround> land = new Dictionary<string, HeightGround>();
-        static void Terrain(Transform parent, string k, int pieces, TerrainItem it)
-        {
-            var g = New<HeightGround>(parent, "山坡" + k, new Vector2(it.x0, 0)); g.x0 = it.x0; g.step = it.step; g.h = it.h; land[k] = g; float w = Spr("Hill_" + k + "_0").bounds.size.x;
-            for (int i = 0; i < pieces; i++) Child(g.transform, "图" + i, Spr("Hill_" + k + "_" + i), new Vector2(i == 0 ? 0 : -.15f + i * w, 0), k == "V1" ? -21 : -20, painted);
-        }
         /// <summary>大笔触的山坡：碰撞仍用同一份高度，图按碰撞的左端对齐。</summary>
         static void Land(Transform parent, string k, int pieces, TerrainItem it, int order = -20)
         {
@@ -185,7 +173,10 @@ namespace ArtGame.StarryNight.EditorTools
             b = Back(3, "高空"); k = Far(b, "SkyHigh", skyHigh, -400, 66, 58, .12f, 58, cover: true);
             foreach (var q in new[] { (3.4f, 8.2f, 3, .60f), (24.4f, 6.2f, 2, .54f), (31.5f, 16.4f, 1, .44f), (42.4f, 6.0f, 0, .40f), (46.6f, 13.4f, 2, .58f), (49.4f, 5.6f, 1, .46f), (12.8f, 19.4f, 1, .42f), (38.6f, 19.2f, 3, .56f) }) SkyStar(k, q.Item3, q.Item1 - 26, 11.5f - q.Item2, q.Item4, -398);
             foreach (var q in new[] { V2(19.4f, 7.4f), V2(9.6f, 13.2f) }) Turning(Child(k.transform, "小漩涡", Spr("Swirl"), V2(q.x - 26, 11.5f - q.y), -399, painted, 1.2f), 29);
-            b = Back(4, "丝柏"); Layer(b, "SkyBoss", skyBoss, -500, 7, -46, 30, 4.2f, cover: true); Layer(b, "Ridge_Boss", bossFar, -490, -1.0f, -46, 30, 4.2f);
+            // 数值和 export_cypress.py 的 BSTARS、BMOON 一致；村庄以丝柏为准对齐，教堂藏在树后面
+            b = Back(4, "丝柏"); k = Far(b, "SkyBoss", skyBoss, -500, -50, 5.2f, .12f, 5.2f, cover: true); Child(k.transform, "月亮", Spr("Boss_Moon"), V2(10.2f, 4.1f), -498, painted);
+            foreach (var q in new[] { (-9f, 3.2f, 1, .50f), (-1.9f, 5.3f, 0, .38f), (7f, 5.6f, 2, .48f), (-12.7f, .7f, 3, .56f), (14.6f, 2.2f, 1, .48f), (-15.8f, 5.6f, 2, .50f) }) SkyStar(k, q.Item3, q.Item1, q.Item2, q.Item4, -499);
+            Far(b, "BossFar", painted, -490, -50, .62f, .17f, 5.2f); Far(b, "BossMid", painted, -485, -50, -.375f, .29f, 5.2f); k = Far(b, "BossTown", painted, -480, -50, 0, .42f, 5.2f); Child(k.transform, "BossTown_Lit", Spr("BossTown_Lit"), Vector2.zero, -479, townLit);
         }
 
         // ---- ① 醒来、② 村庄
@@ -303,20 +294,17 @@ namespace ArtGame.StarryNight.EditorTools
         }
 
         // ---- ⑥ 丝柏
-        static WarpMesh Warp(Transform parent, string n, string sprite, int nx, int ny, int order) { var w = New<WarpMesh>(parent, n, parent.position); w.sprite = Spr(sprite); w.nx = nx; w.ny = ny; w.order = order; w.material = lib.actor; return w; }
-        static Sprite[] Skins(string n, params string[] s) => s.Select(k => Spr(n + k)).ToArray();
         static void Boss(StarryDirector dir, Hud hud)
         {
-            var g = Group("⑥ 丝柏"); var t = JsonUtility.FromJson<TerrainFile>(File.ReadAllText(Root + "/Art/Generated/terrain.json")).items.First(i => i.name == "B1"); Terrain(g, "B1", 2, t); Box(g, "右边界", -23.4f, -22.4f, 0, 26); Box(g, "左边界", -65.5f, -64.5f, 0, 26);
+            var g = Group("⑥ 丝柏"); var t = JsonUtility.FromJson<TerrainFile>(File.ReadAllText(Root + "/Art/Generated/terrain.json")).items.First(i => i.name == "B1"); Land(g, "B1", 2, t, 7); land["B1"].splatOrder = 8; Child(g, "草坡背后的暗影", Spr("Boss_Shade"), new Vector2(-39.5f, 0), -60, painted).transform.localScale = new Vector3(59 / 1.6f, 1, 1); Box(g, "右边界", -23.4f, -22.4f, 0, 26); Box(g, "左边界", -65.5f, -64.5f, 0, 26);
             dir.bossRect = BossRect; var b = New<Cypress>(g, "丝柏", new Vector2(-54, 0)); dir.boss = b; var T = b.transform; b.poseData = AssetDatabase.LoadAssetAtPath<TextAsset>(Root + "/Art/Generated/boss_poses.json");
-            b.body = Warp(T, "树身", "Boss_Body", 6, 20, -2); b.halfL = Warp(T, "左半", "Boss_HalfL", 5, 16, -1); b.halfR = Warp(T, "右半", "Boss_HalfR", 5, 16, -1); b.armR = Warp(T, "右臂", "Boss_ArmR", 30, 3, -3); b.armL = Warp(T, "左臂", "Boss_ArmL", 26, 3, -4);
-            b.bodySkins = Skins("Boss_Body", "", "Hit", "Calm"); b.armRSkins = Skins("Boss_ArmR", "", "Hit", "Calm"); b.armLSkins = Skins("Boss_ArmL", "", "Hit", "Calm"); b.halfLSkins = Skins("Boss_HalfL", "", "Hit"); b.halfRSkins = Skins("Boss_HalfR", "", "Hit");
-            b.hollow = Child(T, "树心的空洞", Spr("Boss_Hollow"), Vector2.zero, -3, lib.actor); b.core = Child(T, "树心", Spr("Boss_Core"), new Vector2(0, 1.95f), -2, lib.actor); b.coreNormal = Spr("Boss_Core"); b.coreHit = Spr("Boss_CoreHit"); b.handR = Child(T, "右手预兆", Spr("Glow"), Vector2.zero, 4, lib.glow, 1.5f); b.handL = Child(T, "左手预兆", Spr("Glow"), Vector2.zero, 4, lib.glow, 1.5f);
-            b.starDim = Spr("Boss_Star_0"); b.starLit = Spr("Boss_Star_1"); b.stars = Enumerable.Range(0, 5).Select(i => Child(T, "星光" + i, b.starDim, Vector2.zero, 0, lib.actor)).ToArray(); b.vines = Enumerable.Range(0, 5).Select(i => Child(T, "枝条" + i, Spr("Boss_Star_Vine"), Vector2.zero, 1, lib.actor)).ToArray(); b.starGlow = Enumerable.Range(0, 5).Select(i => Child(T, "星光晕" + i, Spr("Glow"), Vector2.zero, 2, lib.glow, 1.0f)).ToArray();
-            b.rootSprites = Enumerable.Range(0, 3).Select(i => Spr("Root_" + i)).ToArray(); b.bladeDull = Spr("Blade_0"); b.bladeLit = Spr("Blade_1"); b.sweep = Child(T, "横扫残影", Spr("Sweep"), Vector2.zero, 6, lib.actor); b.freeStar = Child(T, "飞星", Spr("Star_Lit"), Vector2.zero, 14, lib.actor); b.freeStar.enabled = false;
+            Sprite[] Skins(string n, string end = "Calm") => new[] { Spr(n), Spr(n + "Hit"), Spr(n + end) };
+            var v = b.view = T.gameObject.AddComponent<CypressView>(); v.material = lib.actor; v.rigData = AssetDatabase.LoadAssetAtPath<TextAsset>(Root + "/Art/Generated/boss_rig.json"); v.body = Skins("Boss_Body"); v.armR = Skins("Boss_ArmR"); v.armL = Skins("Boss_ArmL"); v.vine = Skins("Boss_Vine"); v.halfL = Skins("Boss_HalfL", ""); v.halfR = Skins("Boss_HalfR", ""); v.starVine = Skins("Boss_StarVine", ""); v.core = Skins("Boss_Core", ""); v.rays = Skins("Boss_Rays", "");
+            v.hollow = Spr("Boss_Hollow"); v.starDim = Spr("Boss_Star_0"); v.starGold = Spr("Boss_Star_1"); v.ring = Spr("Warn_Ring"); v.halo = Spr("Warn_Halo"); v.gold = Spr("Streak_Gold"); v.air = Spr("Streak_Air"); v.trail = Spr("Streak_Trail");
+            b.rootSprites = new[] { Spr("Root_0"), Spr("Root_1") }; b.marks = Enumerable.Range(0, 5).Select(i => Spr("Mark_" + i)).ToArray(); b.bladeDull = Spr("Blade_0"); b.bladeLit = Spr("Blade_1");
             b.trunk = Box(T, "树干", -55.55f, -52.45f, 0, 5, false); b.trunk.soft = true; b.walls = new[] { Box(T, "左墙", -63, -62, 0, 24), Box(T, "右墙", -38, -37, 0, 24) };
             b.parts = Enum.GetValues(typeof(BossPart.Kind)).Cast<BossPart.Kind>().Select(k => { var p = New<BossPart>(T, "部位 " + k, T.position); p.kind = k; return p; }).ToArray();
-            b.updraft = Wind(T, "落叶后的上升气流", R(-49, -47.3f, 0, 8.2f), new Vector2(0, 9), 10); b.updraft.on = false; b.suck = Wind(T, "吸向树干的气流", R(-56, -36, 0, 5.4f), new Vector2(-4, 0), 18); b.suck.on = false; b.suck.size = new Vector2(12, 5.4f);
+            b.updraft = Wind(T, "落叶后的上升气流", R(-49, -47.3f, 0, 8.2f), new Vector2(0, 9), 0); b.updraft.on = false; b.suck = Wind(T, "吸向树干的气流", R(-56, -36, 0, 5.4f), new Vector2(-4, 0), 0); b.suck.on = false; b.suck.size = new Vector2(12, 5.4f);
             b.star = Star(g, 5, new Vector2(-49.5f, 11.4f), BossRect, 60); b.star.dim.color = new Color(1, 1, 1, .8f);
             var bar = new GameObject("丝柏血条"); bar.transform.SetParent(hud.transform, false); bar.transform.localPosition = new Vector3(5.0f, -9.45f, 0); bar.transform.localScale = Vector3.one * .84f; Child(bar.transform, "底", Spr("Hud_Boss_Off"), Vector2.zero, 100, lib.actor); b.barFill = Child(bar.transform, "血量", Spr("Hud_Boss_On"), Vector2.zero, 101, lib.actor).transform; b.bar = bar;
         }

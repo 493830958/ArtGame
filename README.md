@@ -79,6 +79,12 @@ python3 Tools/ArtExport/export_sky.py
 
 导出④月亮、⑤天空漩涡的天空、月亮、漩涡和云台。大面积的笔触由 `bigpaint.py` 分块并行画，全部约 2 分钟；后面加任务名的一部分（如 `job_ring`）可以只导一类。
 
-`export_art.py` 是旧版细线条素材的脚本，⑥丝柏（含树怪）和⑦收笔还在用它导出的图。**不要整个重跑**，会用旧图盖掉已经换好的素材。
+```bash
+python3 Tools/ArtExport/export_cypress.py
+```
+
+导出⑥丝柏的场景和 Boss 部件，约 50 秒。树身、手臂和气流怎么动由 `CypressView.cs` 实时算，公式和 `概念图/丝柏标准/tree.py` 一致；招式、时长和判定在 `Cypress.cs`。
+
+`export_art.py` 是旧版细线条素材的脚本，⑦收笔、界面和木箱还在用它导出的图。**不要整个重跑**，会用旧图盖掉已经换好的素材。
 
 之后在 Unity 里执行菜单“ArtGame / 重建公共素材库”和“ArtGame / 01 星月夜 / 重建素材库”。

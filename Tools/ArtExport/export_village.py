@@ -63,7 +63,6 @@ def job_street():
     u = 106; q = u / 66; W = 92 * u; D = int(3.1 * u); lit = 1.18; sink = int(4 * q); st = kit.tile('石板街', W, 1.0, cf=110); hs = st.shape[0]; e = earth(4, kit.EC['石'], q); e = np.tile(e, (1, int(W / e.shape[1]) + 1, 1))[:D, :W]
     col = np.zeros((D, W, 4), 'f4'); col[..., :3] = e; col[..., 3] = 255; col[:hs // 2, :, 3] = 0; k = np.ones((hs, 1, 1), 'f4'); fd = int(hs * .42); k[hs - fd:, 0, 0] = np.linspace(1, 0, fd); a = st[..., 3:] / 255 * k; C = col[:hs]; C[..., :3] = C[..., :3] * (1 - a) + st[..., :3] * a; C[..., 3] = np.maximum(C[..., 3] * (np.arange(hs)[:, None] > hs * .5), st[..., 3])
     v = np.arange(D)[:, None, None]; col[..., :3] *= 1 + (lit - 1) * np.exp(-((v - sink - 9 * q) / (12 * q)) ** 2); col[..., :3] *= 1 - .55 * np.clip((v - hs * .8) / (520 * q), 0, 1); up = int(.8 * u); A = new(W, D + up); A.alpha_composite(img(col), (0, up)); A = arr(shade(A, 16 * q, .42, round(6 * q))); w = W // 2; oy = up + sink
-    f = LEVEL + '/Hill_B1_1.png'; b = np.asarray(Image.open(f).convert('RGBA')).copy(); b[:, 1800:, 3] = 0; Image.fromarray(b).save(f)      # 丝柏段的旧地面伸到了村庄左边，x > -20 的部分两段镜头都用不到，擦掉
     return [save(LEVEL, 'Ground_L', A[:, :10 * u][:, ::-1], u, 10 * u, oy, crop=False)] + [save(LEVEL, 'Ground_%d' % i, A[:, i * w:(i + 1) * w], u, 0, oy, crop=False) for i in (0, 1)]
 
 # ------------------------------------------------------------ 能踩屋顶的房子：高度和屋脊宽度按现有碰撞来

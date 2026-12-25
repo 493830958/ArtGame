@@ -11,8 +11,8 @@ namespace ArtGame.StarryNight
         public enum State { Waiting, Fighting, Freed, Cleared }
         [Header("数值")] public int maxHp = 60; public float suction = 4f; public int barkDamage = 1;
         [Header("场地（世界坐标）")] public float left = -62, right = -38; public Vector2 cam = new Vector2(-50, 5.2f); public float camSize = 6.75f; public Solid[] walls; public Solid trunk;
-        [Header("素材")] public TextAsset poseData; public WarpMesh body, halfL, halfR, armR, armL; public SpriteRenderer hollow, core, handR, handL; public SpriteRenderer[] stars, vines, starGlow; public Sprite starDim, starLit, coreNormal, coreHit, bladeLit, bladeDull; public Sprite[] rootSprites, bodySkins, armRSkins, armLSkins, halfLSkins, halfRSkins; public SpriteRenderer sweep;
-        public BossPart[] parts; public AirCurrent updraft, suck; public MainStar star; public SpriteRenderer freeStar; public GameObject bar; public Transform barFill;
+        [Header("素材")] public TextAsset poseData; public CypressView view; public Sprite bladeLit, bladeDull; public Sprite[] rootSprites, marks;
+        public BossPart[] parts; public AirCurrent updraft, suck; public MainStar star; public GameObject bar; public Transform barFill;
 
         public State Current { get; private set; }
         public override bool Cleared => Current == State.Cleared;
@@ -26,14 +26,18 @@ namespace ArtGame.StarryNight
         public System.Action<int> onPhase; public System.Action onStart, onReset, onFreed;
 
         static readonly float[] RootX = { 3, 5, 7, 9, 11 }, RootH = { 1.7f, 2f, 2.2f, 2f, 1.7f }, BladeX = { 3.6f, 5.8f, 8f, 10.2f };
-        static readonly Vector3[] StarAt = { new Vector3(-.20f, 4.5f, .42f), new Vector3(.68f, 3f, .34f), new Vector3(-.78f, 2.55f, .31f), new Vector3(.20f, 1.55f, .29f), new Vector3(.03f, 6f, .27f) };
-        Dictionary<string, BossPose> poses; BossPose from, to, now; int mixT, mixN = 1, t, side = 1, hitT, lastHit = -99, skin = -1, round, sweepT = 99; float ph, phaseSpeed = .075f, sideK = 1, litK, calm, treeAlpha = 1; bool introDone, wantOpen, hugging; float lastPlayerX;
-        Stack<IEnumerator> seq = new Stack<IEnumerator>(); readonly Curve cR = new Curve(), cL = new Curve(); Vector2[] pR, pL;
+        public static readonly Vector3[] StarAt = { new Vector3(-.20f, 4.5f, .42f), new Vector3(.68f, 3f, .34f), new Vector3(-.78f, 2.55f, .31f), new Vector3(.20f, 1.55f, .29f), new Vector3(.03f, 6f, .27f) };
+        Dictionary<string, BossPose> poses; BossPose from, to, now; int mixT, mixN = 1, t, side = 1, hitT, lastHit = -99, round; float ph, phaseSpeed = .075f, sideK = 1; bool introDone, wantOpen, calm; float lastPlayerX;
+        Stack<IEnumerator> seq = new Stack<IEnumerator>();
+        /// <summary>画面上的手臂：换姿势时每一节按长度和角度转过去，不会穿过树身。判定仍用 now 里的坐标。</summary>
+        float[] aR, aL, fR, fL, tR, tL;
+        // 定稿里爪子往外挪了一点，免得被树身挡住；只改画面
+        static readonly Dictionary<string, float[]> ArmArt = new Dictionary<string, float[]> { ["收臂"] = new[] { .4f, 3.6f, 1.8f, 4.8f, 3.3f, 4.6f, 4f, 3.3f, 3.5f, 2f }, ["蓄满"] = new[] { .4f, 3.6f, 1.9f, 4.6f, 3.5f, 4.2f, 4f, 2.9f, 3.35f, 1.6f } };
 
-        void Awake() { poses = BossPose.Load(poseData); now = poses["呼吸 · 一"].Copy(); from = now.Copy(); to = poses["呼吸 · 一"]; pR = new Vector2[now.R.Length / 2]; pL = new Vector2[now.L.Length / 2]; Hp = maxHp; }
-        void Start() { foreach (var p in parts) p.boss = this; SetWalls(false); updraft.on = suck.on = false; bar.SetActive(false); freeStar.enabled = false; Draw(); }
+        void Awake() { poses = BossPose.Load(poseData); now = poses["呼吸 · 一"].Copy(); from = now.Copy(); to = poses["呼吸 · 一"]; aR = (float[])now.R.Clone(); aL = (float[])now.L.Clone(); fR = (float[])aR.Clone(); fL = (float[])aL.Clone(); tR = to.R; tL = to.L; Hp = maxHp; }
+        void Start() { foreach (var p in parts) p.boss = this; SetWalls(false); updraft.on = suck.on = false; bar.SetActive(false); Draw(); }
         void SetWalls(bool on) { foreach (var w in walls) w.gameObject.SetActive(on); }
-        void Pose(string n, int trans) { from = now.Copy(); to = poses[n]; mixT = 0; mixN = Mathf.Max(1, trans); }
+        void Pose(string n, int trans) { from = now.Copy(); to = poses[n]; mixT = 0; mixN = Mathf.Max(1, trans); aR.CopyTo(fR, 0); aL.CopyTo(fL, 0); tR = ArmArt.TryGetValue(n, out var r) ? r : to.R; tL = to.L; if (n == "安静的丝柏") { tR = (float[])aR.Clone(); tL = (float[])aL.Clone(); } }      // 最后只变细收进树身，不再张开
         Vector2 W(float x, float y) => pos + new Vector2(x * side, y);
         float PlayerX => (Game.I.player.pos.x - pos.x) * side;
         /// <summary>姿势参数把标准坐标映到当前树形。</summary>
@@ -42,8 +46,8 @@ namespace ArtGame.StarryNight
         // ---------------------------------------------------------------- 推进
         public override void Tick()
         {
-            t++; if (hitT > 0) hitT--; if (mixT < mixN) mixT++; now.Mix(from, to, mixT / (float)mixN); ph += phaseSpeed; sweepT++;
-            sideK = Mathf.MoveTowards(sideK, side, 1 / 12f); litK = Mathf.MoveTowards(litK, now.lit != 0 ? 1 : 0, 1 / 8f);
+            t++; if (hitT > 0) hitT--; if (mixT < mixN) mixT++; now.Mix(from, to, mixT / (float)mixN); BossPose.Swing(fR, tR, mixT / (float)mixN, 1, aR); BossPose.Swing(fL, tL, mixT / (float)mixN, -1, aL); ph += phaseSpeed;
+            sideK = Mathf.MoveTowards(sideK, side, 1 / 12f); view.Step(now, calm, Current == State.Fighting, updraft.on, suck.on);
             var p = Game.I.player;
             switch (Current)
             {
@@ -94,7 +98,7 @@ namespace ArtGame.StarryNight
         }
         IEnumerator Sweep()
         {
-            FacePlayer(); Move = "横扫"; Pose("收臂", 14); Sfx.Play("Tell"); yield return Wait(14); Pose("蓄满", 14); yield return Wait(22); Pose("横扫 · 起", 4); yield return Wait(4); Pose("横扫", 4); Sfx.Play("Sweep"); sweepT = 0; bool hit = false; var p = Game.I.player;
+            FacePlayer(); Move = "横扫"; Pose("收臂", 14); Sfx.Play("Tell"); yield return Wait(14); Pose("蓄满", 14); yield return Wait(22); Pose("横扫 · 起", 4); yield return Wait(4); Pose("横扫", 4); Sfx.Play("Sweep"); view.sweepT = 0; bool hit = false; var p = Game.I.player;
             for (int i = 0; i < 12; i++) { float reach = Mathf.Lerp(2.8f, 6.8f, i / 8f), x = PlayerX; if (!hit && x > 0 && x < reach && p.pos.y < pos.y + 1.2f) hit = p.TakeDamage(1, side); if (i == 4) Pose("横扫 · 卡住", 4); yield return null; }
             Game.I.cam.Shake(.12f, 9); Sfx.Play("Crash", .6f); Exposed = true; yield return Wait(34); Pose("挣扎", 14); yield return Wait(30); Pose("横扫 · 卡住", 14); yield return Wait(56); Exposed = false; Pose("拔出", 14); yield return Wait(18); Pose("呼吸 · 一", 20); Move = ""; yield return Wait(26);
         }
@@ -169,10 +173,8 @@ namespace ArtGame.StarryNight
         /// <summary>击败不碎裂：松开枝条，星光飞回天上，变回原画里的丝柏。</summary>
         IEnumerator Free()
         {
-            phaseSpeed = .045f; calm = 1; Pose("松开枝条", 30); yield return Wait(40); Pose("星光飞起", 50); Sfx.Play("Star");
-            var at = new Vector2[5]; for (int i = 0; i < 5; i++) at[i] = pos + M(StarAt[i].x, StarAt[i].y); var fly = new SpriteRenderer[5]; for (int i = 0; i < 5; i++) { fly[i] = Fx.Make("飞回天上的星光", freeStar.sprite, at[i], 14, Game.I.lib.actor); stars[i].enabled = vines[i].enabled = starGlow[i].enabled = false; }
-            for (int k = 0; k < 90; k++) { for (int i = 0; i < 5; i++) { float q = Mathf.Max(0, k / 80f * 1.35f - i * .08f); fly[i].transform.position = at[i] + new Vector2((.25f + i * .42f) * q, q * q * 7f + q * .6f); fly[i].transform.localScale = Vector3.one * (.45f + .1f * Mathf.Sin(k * .3f + i)); fly[i].color = new Color(1, 1, 1, Mathf.Clamp01((1.3f - q) * 3)); } yield return null; }
-            foreach (var f in fly) Destroy(f.gameObject);
+            phaseSpeed = .045f; calm = true; Pose("松开枝条", 30); yield return Wait(40); Pose("星光飞起", 50); Sfx.Play("Star");
+            for (int k = 0; k < 90; k++) { view.freed = k / 62f; yield return null; }
             star.Light(); Pose("枝条收回", 44); yield return Wait(50); Pose("安静的丝柏", 40); yield return Wait(130);
             SetWalls(false); walls[0].gameObject.SetActive(true); Current = State.Cleared;
         }
@@ -186,33 +188,14 @@ namespace ArtGame.StarryNight
         /// <summary>测试用：把血量压到某个值，看阶段切换。</summary>
         public void DebugHp(int hp) { Hp = hp + 1; lastHit = -99; Damage(BossPart.Kind.Trunk, 1, HitKind.Melee); }
         /// <summary>结尾画面里，真实的树淡出，换成画里的树。</summary>
-        public void FadeTree(float a) { treeAlpha = a; body.Fade(a); armR.Fade(a); armL.Fade(a); if (a <= 0) { body.Visible = armR.Visible = armL.Visible = false; } }
+        public void FadeTree(float a) { view.alpha = a; }
 
         // ---------------------------------------------------------------- 画面
         public override void Sync(float a) { Draw(); }
         void Draw()
         {
-            int s = calm > 0 ? 2 : hitT > 0 ? 1 : 0; if (s != skin) { skin = s; body.Show(bodySkins[s]); armR.Show(armRSkins[s]); armL.Show(armLSkins[s]); int h = Mathf.Min(s, 1); halfL.Show(halfLSkins[h]); halfR.Show(halfRSkins[h]); core.sprite = s == 1 ? coreHit : coreNormal; }
-            bool open = now.split > .02f; float sp = now.split; if (treeAlpha > 0) body.Visible = !open; halfL.Visible = halfR.Visible = hollow.enabled = core.enabled = open;
-            Vector2 Sway(Vector2 q, float k) { float u = Mathf.Max(0, q.y) / 7.4f; return new Vector2(now.amp * k * u * Mathf.Sin(q.y * .85f - ph) + now.amp * .05f * u * Mathf.Sin(q.x * 2 + ph * 1.7f), 0); }
-            if (!open) body.Warp(q => M(q.x, q.y) + (q.y < 0 ? new Vector2(0, q.y * (1 - now.h / 7.4f)) : Vector2.zero) + Sway(q, .20f));
-            else
-            {
-                float o = 1.0f + 1.15f * sp, ln = .13f * sp; halfL.Warp(q => new Vector2(q.x - o - ln * Mathf.Max(0, q.y) * Mathf.Max(0, q.y) / 7.4f, q.y * now.h / 7.4f) + Sway(q, .14f)); halfR.Warp(q => new Vector2(q.x + o + ln * Mathf.Max(0, q.y) * Mathf.Max(0, q.y) / 7.4f, q.y * now.h / 7.4f) + Sway(q, .14f));
-                hollow.transform.localScale = new Vector3((.35f + 1.5f * sp) / 1.85f, now.h / 7.4f, 1); core.transform.localPosition = M(0, 1.95f); core.transform.localScale = Vector3.one * (.30f + .46f * sp) / .76f * (1 + .04f * Mathf.Sin(t * .15f)); core.transform.localRotation = Quaternion.Euler(0, 0, Mathf.Floor(t / 7.5f) * 5);
-            }
-            Arm(armR, cR, pR, now.R, 6.8f); Arm(armL, cL, pL, now.L, 5.4f); int ord = now.front ? 3 : -3; armR.Order = ord; armL.Order = ord - 1;
-            handR.enabled = now.hand >= 1; handL.enabled = now.hand >= 2; Color y = new Color(1, .82f, .2f, .75f * litK); handR.transform.localPosition = pR[pR.Length - 1]; handL.transform.localPosition = pL[pL.Length - 1]; handR.color = handL.color = y;
-            bool tied = !open && calm == 0;
-            for (int i = 0; i < 5; i++) { var p = M(StarAt[i].x, StarAt[i].y) + Sway(StarAt[i], .20f); bool lit = (now.lit & 1 << i) != 0 && Current == State.Fighting; stars[i].enabled = vines[i].enabled = tied; starGlow[i].enabled = tied && lit; stars[i].sprite = lit ? starLit : starDim; stars[i].transform.localPosition = vines[i].transform.localPosition = starGlow[i].transform.localPosition = p; starGlow[i].color = y; float k = StarAt[i].z / .42f; stars[i].transform.localScale = Vector3.one * k * (lit ? 1.12f : 1); vines[i].transform.localScale = Vector3.one * k; }
-            sweep.enabled = sweepT < 14; if (sweep.enabled) { sweep.flipX = side < 0; sweep.transform.localPosition = new Vector3(2.2f * side, .05f); sweep.transform.localScale = new Vector3(Mathf.Clamp01(sweepT / 7f + .2f), 1, 1); sweep.color = new Color(1, 1, 1, sweepT < 8 ? .9f : .9f * (14 - sweepT) / 6f); }
+            view.Draw(now, aR, aL, ph, sideK, hitT > 0 && !calm, updraft.pos.x - pos.x);
             if (bar.activeSelf) barFill.localScale = new Vector3(Mathf.MoveTowards(barFill.localScale.x, Hp / (float)maxHp, .01f), 1, 1);
-        }
-        void Arm(WarpMesh m, Curve c, Vector2[] p, float[] f, float len)
-        {
-            if (now.aw < .08f || treeAlpha <= 0) { m.Visible = false; return; }
-            m.Visible = true; for (int i = 0; i < p.Length; i++) { float u = i / (float)(p.Length - 1); p[i] = new Vector2(f[i * 2] * sideK + .06f * u * Mathf.Sin(ph * 1.3f + i), Mathf.Max(.1f, f[i * 2 + 1] + .10f * u * Mathf.Sin(ph + i * .8f))); }
-            c.Set(p); float k = c.Length / len, aw = now.aw, sg = sideK >= 0 ? 1 : -1; m.Warp(q => { c.At(q.x * k, out var o, out var d); var r = o + new Vector2(-d.y, d.x) * q.y * aw * sg; return new Vector2(r.x, Mathf.Max(0.02f, r.y)); });
         }
     }
 }

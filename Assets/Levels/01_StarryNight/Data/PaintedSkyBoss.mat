@@ -41,7 +41,7 @@ Material:
     - _Late: 0
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
-    - _FlowAmount: {r: 0.014, g: 0.028, b: 0, a: 0}
+    - _FlowAmount: {r: 0.0109, g: 0.0262, b: 0, a: 0}
     - _FogColor: {r: 0.16, g: 0.29, b: 0.55, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

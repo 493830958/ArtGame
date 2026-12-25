@@ -108,11 +108,12 @@ namespace ArtGame
         }
 
         /// <summary>x 处、y 以下最近的地面高度；没有则返回负无穷。</summary>
-        public static float GroundBelow(float x, float y)
+        public static float GroundBelow(float x, float y, bool passSoft = false)
         {
             float best = float.NegativeInfinity;
             foreach (var s in Solid.All)
             {
+                if (s.soft && passSoft) continue;
                 var r = s.Rect;
                 if (x > r.xMin && x < r.xMax && r.yMax <= y + .05f && r.yMax > best) best = r.yMax;
             }

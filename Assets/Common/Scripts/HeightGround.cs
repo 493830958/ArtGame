@@ -7,7 +7,7 @@ namespace ArtGame
     public class HeightGround : MonoBehaviour
     {
         public static readonly List<HeightGround> All = new List<HeightGround>();
-        public float x0, step = .25f; public float[] h;
+        public float x0, step = .25f; public float[] h; [Tooltip("落在这块地上的颜料画在第几层")] public int splatOrder = -10;
         public float X1 => x0 + step * (h.Length - 1);
         void OnEnable() { All.Add(this); }
         void OnDisable() { All.Remove(this); }

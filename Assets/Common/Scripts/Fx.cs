@@ -66,10 +66,10 @@ namespace ArtGame
         {
             if (rest) return;
             vel.y -= 24f / 60f; var next = pos + vel / 60f;
-            float g = vel.y < 0 ? Mover.GroundBelow(pos.x, pos.y) : float.NegativeInfinity;
+            float g = vel.y < 0 ? Mover.GroundBelow(pos.x, pos.y, true) : float.NegativeInfinity;
             if (next.y <= g + .02f)
             {
-                rest = true; pos = prev = new Vector2(next.x, g + .02f); transform.rotation = Quaternion.identity; r.sprite = Game.I.lib.Sprite("Splat_" + kind); r.sortingOrder = -10; r.transform.localScale = new Vector3(scale, scale, 1);
+                rest = true; pos = prev = new Vector2(next.x, g + .02f); transform.rotation = Quaternion.identity; r.sprite = Game.I.lib.Sprite("Splat_" + kind); r.sortingOrder = -10; foreach (var h in HeightGround.All) if (h.Contains(pos.x) && Mathf.Abs(h.At(pos.x) - g) < .1f) { r.sortingOrder = h.splatOrder; break; } r.transform.localScale = new Vector3(scale, scale, 1);
                 resting.Enqueue(this);
                 while (resting.Count > MaxResting) { var o = resting.Dequeue(); if (o) Destroy(o.gameObject); }
                 return;

@@ -41,10 +41,10 @@ def soil(q):
     f = kit.TMP % 'Unity草土'
     if not os.path.exists(f): np.savez(f, e=earth(5, kit.EC['草'], q).astype('f4'))
     return np.load(f)['e']
-def job_land(k, bottom, pieces, fade=0.):
+def job_land(k, bottom, pieces, fade=0., dark=.45):
     q = Q3; it = LAND[k]; h = np.array(it['h']); x0, x1 = it['x0'], it['x0'] + it['step'] * (len(h) - 1); M = 64; top = h.max() + 1.1; W = int(round((x1 - x0) * U3)) + 2 * M; W += -W % (4 * pieces); HH = int((top - bottom) * U3) // 4 * 4; X = np.arange(W)
     cy = (top - np.interp((X - M) / U3, np.arange(len(h)) * it['step'], h)) * U3; R = .16 * U3; d = np.clip(np.maximum(M - X, X - (M + (x1 - x0) * U3)), 0, R); cy = cy + R - np.sqrt(np.maximum(R * R - d * d, 0))      # 崖角在碰撞范围外面磨圆，脚下仍和碰撞一致
-    st = tile('草坡', W, .50 * q, cf=110, off={'H1': 0, 'V1': 700, 'H2': 300, 'H3': 1100}[k]); hs = st.shape[0]; sink = 16 * q; D = int(HH - cy.min() + sink) + 6; e = soil(q); eh = e.shape[0]; e = np.concatenate([e, e[::-1]], 0); e = np.tile(e, (D // (2 * eh) + 1, W // e.shape[1] + 2, 1))[:D, :W]
+    st = tile('草坡', W, .50 * q, cf=110, off={'H1': 0, 'V1': 700, 'H2': 300, 'H3': 1100, 'B1': 1500}[k]); hs = st.shape[0]; sink = 16 * q; D = int(HH - cy.min() + sink) + 6; e = soil(q); eh = e.shape[0]; e = np.concatenate([e, e[::-1]], 0); e = np.tile(e, (D // (2 * eh) + 1, W // e.shape[1] + 2, 1))[:D, :W]
     col = np.zeros((D, W, 4), 'f4'); col[..., :3] = e; col[..., 3] = 255; col[:hs // 2, :, 3] = 0; t = st[:D]; r = np.random.default_rng(3); z = gf(r.normal(0, 1, (len(t), W)), (9 * q, 3.2 * q)); z /= z.std(); vv = np.arange(len(t))[:, None] / hs; a = t[..., 3:] / 255 * np.clip((.36 + .09 * z - vv) / .14, 0, 1)[..., None]
     e2 = np.clip(1 - np.arange(D) / (hs * 2.2), 0, 1)[:, None, None] * .55; col[..., :3] = col[..., :3] * (1 - e2) + (col[..., :3] * .7 + np.array([34, 66, 44])) * e2; C = col[:hs]; C[..., :3] = C[..., :3] * (1 - a) + t[..., :3] * a; C[..., 3] = np.maximum(C[..., 3] * (np.arange(len(C))[:, None] > hs * .5), t[..., 3])
     v = np.arange(D)[:, None, None]; col[..., :3] *= 1 + .30 * np.exp(-((v - sink - 9 * q) / (12 * q)) ** 2); col[..., :3] *= 1 - .55 * np.clip((v - hs * .8) / (520 * q), 0, 1)
@@ -54,7 +54,7 @@ def job_land(k, bottom, pieces, fade=0.):
         if i == 0 and fade: continue
         o[..., 3] *= np.clip(dd / 2.5 + .5, 0, 1); o[..., :3] *= (1 + .55 * np.exp(-((dd - 7) / 9) ** 2) - .22 * np.exp(-((dd - 40) / 26) ** 2))[..., None]      # 崖壁也有一道亮边，看得出是墙
     if fade: z = gf(np.random.default_rng(4).normal(0, 1, (HH, W)), (4 * q, 22 * q)); z /= z.std(); o[..., 3] *= np.clip(((X[None] - M) / (fade * U3) * 1.7 - .35 + .16 * z) / .18, 0, 1)      # 从石板街一笔笔过渡到草坡
-    n = int(20 * q * 4); A = Image.fromarray(np.clip(np.pad(o, ((0, n), (0, 0), (0, 0)), mode='edge'), 0, 255).astype('uint8')); A = arr(shade(A, 20 * q, .45, round(6 * q)))[:HH]; w = W // pieces
+    n = int(20 * q * 4); A = Image.fromarray(np.clip(np.pad(o, ((0, n), (0, 0), (0, 0)), mode='edge'), 0, 255).astype('uint8')); A = arr(shade(A, 20 * q, dark, round(6 * q)) if dark else A)[:HH]; w = W // pieces
     return [save(LEVEL, 'Hill_%s_%d' % (k, i), A[:, i * w:(i + 1) * w], U3, M - i * w, top * U3, crop=False) for i in range(pieces)]
 
 # ------------------------------------------------------------ 云台、气流

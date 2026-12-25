@@ -59,6 +59,17 @@ namespace ArtGame.StarryNight.Tests
             foreach (var s in spins) Assert.AreNotEqual(0, s.transform.eulerAngles.z, "恢复颜色后漩涡应当转起来");
             foreach (var (n, x, y) in new[] { ("far", 40f, 58f), ("farl", 6f, 50f) }) { Put(x, 57.25f); g.cam.Lock(new Vector2(x, y), 10.5f); Run(240); yield return Shot("wide_sky" + n, 2560, 1080); g.cam.Unlock(); }      // 飞出大漩涡时镜头拉到最远
         }
+        /// <summary>和 概念图/丝柏标准/ 的关键画面、⑥丝柏-空场景.jpg 对照用：三个阶段的招式连拍，主角在左边时的镜像，击败后，以及超宽屏。</summary>
+        [UnityTest] public IEnumerator 丝柏招式连拍()
+        {
+            Armed(true); Put(-33); Assert.IsTrue(Until(() => Boss.Current == Cypress.State.Fighting, 300, () => new InputFrame { x = -1 }), "走近后应当开战"); void Hold(float x) { p.pos = p.prev = new Vector2(x, 0); p.HealFull(); }
+            IEnumerator Film(string n, string move, float x, int step, int count) { int k = 0; while (Boss.Move != move && k++ < 900) { Hold(x); g.Step(default); } Assert.AreEqual(move, Boss.Move); for (int i = 0; i < count; i++) { yield return Shot("film_" + n + "_" + i.ToString("00"), 960, 540); for (int j = 0; j < step; j++) { Hold(x); g.Step(default); } } }
+            yield return Film("1a", "树根", -40.5f, 10, 10); yield return Film("1b", "横扫", -46.5f, 7, 14); yield return Film("1c", "树根", -61, 14, 6); yield return Film("1d", "横扫", -61, 9, 8);
+            Boss.DebugHp(40); for (int i = 0; i < 6; i++) { yield return Shot("film_2a_0" + i, 960, 540); Run(12); } yield return Film("2b", "叶刃", -46.5f, 11, 12); yield return Film("2c", "气流", -40.5f, 16, 4);
+            Boss.DebugHp(20); yield return Film("3a", "吸", -40.5f, 14, 10); yield return Film("3b", "抱紧", -40.5f, 6, 8); Assert.AreEqual(3, Boss.Phase);
+            yield return Shot("wide_boss", 2560, 1080); Boss.DebugHp(0); Assert.AreEqual(Cypress.State.Freed, Boss.Current); for (int i = 0; i < 14; i++) { yield return Shot("film_4_" + i.ToString("00"), 960, 540); Run(20); } Run(240); yield return Shot("boss_calm"); Assert.IsTrue(Boss.star.IsLit);
+            g.cam.Unlock(); foreach (var (n, x) in new[] { ("l", -60f), ("m", -45f), ("r", -25f) }) { Put(x); yield return Shot("wide_boss" + n, 2560, 1080); }
+        }
         static float HeightAt(float x) { foreach (var h in HeightGround.All) if (h.Contains(x)) return h.At(x); return -99; }
         int color;
     }
