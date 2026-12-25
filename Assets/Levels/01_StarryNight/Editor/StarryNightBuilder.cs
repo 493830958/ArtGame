@@ -15,7 +15,7 @@ namespace ArtGame.StarryNight.EditorTools
     public static class StarryNightBuilder
     {
         const string Root = "Assets/Levels/01_StarryNight", ScenePath = Root + "/Scenes/StarryNight.unity", Prefabs = Root + "/Prefabs/";
-        static ClipLibrary lib, levelLib; static Material painted, skyVillage, skyHill, townLit, skyMoon, skyHigh, skyBoss, vortexMat, panoMat, bossFar; static GameObject shade, curl, shard;
+        static ClipLibrary lib, levelLib; static Material painted, skyVillage, skyHill, townLit, skyMoon, skyHigh, skyBoss, panoMat, bossFar; static GameObject shade, curl, shard;
 
         [MenuItem("ArtGame/01 星月夜/重建素材库")] public static void BuildLibraryMenu() { BuildLibrary(); }
 
@@ -49,7 +49,7 @@ namespace ArtGame.StarryNight.EditorTools
         static void BuildLibrary()
         {
             lib = ArtKit.Library(ArtKit.Common, "CommonClips"); levelLib = ArtKit.Library(Root, "StarryNightClips"); painted = lib.painted;
-            skyHill = Flow("PaintedSkyHill", "SkyHillFlow", .010f, .028f); skyVillage = Flow("PaintedSkyVillage", "SkyVillageFlow", .0108f, .028f); townLit = Mat("PaintedTownLit", m => m.SetFloat("_Late", 1)); skyMoon = Flow("PaintedSkyMoon", "SkyMoonFlow"); skyHigh = Flow("PaintedSkyHigh", "SkyHighFlow"); skyBoss = Flow("PaintedSkyBoss", "SkyBossFlow"); vortexMat = Flow("PaintedVortex", "VortexFlow", .016f, .016f); panoMat = Flow("PaintedPano", "PanoFlow", 0, 0);
+            skyHill = Flow("PaintedSkyHill", "SkyHillFlow", .010f, .028f); skyVillage = Flow("PaintedSkyVillage", "SkyVillageFlow", .0108f, .028f); townLit = Mat("PaintedTownLit", m => m.SetFloat("_Late", 1)); skyMoon = Flow("PaintedSkyMoon", "SkyMoonFlow", .0082f, .0090f); skyHigh = Flow("PaintedSkyHigh", "SkyHighFlow", .0076f, .0171f); skyBoss = Flow("PaintedSkyBoss", "SkyBossFlow"); panoMat = Flow("PaintedPano", "PanoFlow", 0, 0);
             bossFar = Mat("PaintedBossFar", m => { m.SetFloat("_Fog", .30f); m.SetColor("_FogColor", new Color(.12f, .22f, .45f)); });
             AssetDatabase.SaveAssets();
         }
@@ -94,7 +94,7 @@ namespace ArtGame.StarryNight.EditorTools
         static Transform Back(int index, string n) { var g = new GameObject("背景" + index + " " + n); g.AddComponent<Backdrop>().index = index; return g.transform; }
         static SpriteRenderer Prop(Transform parent, string n, float x, float y = 0, int order = -15) => Child(parent, n, Spr(n), new Vector2(x, y), order, painted);
         static Hint Hint(Transform parent, string n, float x, float y, float range, float scale = .82f) { var r = Child(parent, "Hint_" + n, Spr("Hint_" + n), new Vector2(x, y), 50, lib.actor, scale); r.color = new Color(1, 1, 1, 0); var h = r.gameObject.AddComponent<Hint>(); h.r = r; h.range = range; h.rangeY = 6; return h; }
-        static Solid Cloud(Transform parent, string k, float x, float y) { float w = k == "S" ? 3.2f : k == "M" ? 4.8f : 7.4f; var s = Box(parent, "云" + k, x - w / 2, x + w / 2, y - .3f, y, true); Child(s.transform, "图", Spr("Cloud_" + k), new Vector2(0, .15f), -12, painted); return s; }
+        static Solid Cloud(Transform parent, string k, float x, float y, string art = null) { float w = k == "S" ? 3.2f : k == "M" ? 4.8f : 7.4f; var s = Box(parent, "云" + k, x - w / 2, x + w / 2, y - .3f, y, true); Child(s.transform, "图", Spr(art ?? "Cloud_" + k), new Vector2(0, .15f), -12, painted); return s; }
         static void StoneWall(Transform parent, float x, float y) { Prop(parent, "Prop_Wall", x, y); Box(parent, "石墙碰撞", x - .6f, x + .6f, y - .4f, y + 1.2f); }
         static AirCurrent Wind(Transform parent, string n, Rect r, Vector2 v, int strokes = 14) { var a = New<AirCurrent>(parent, n, r.center); a.size = r.size; a.velocity = v; a.strokes = strokes; return a; }
         /// <summary>换成大笔触的气流画。</summary>
@@ -124,7 +124,7 @@ namespace ArtGame.StarryNight.EditorTools
             }
             return o;
         }
-        static Stream Channel(Transform parent, string n, List<Vector2> p, float v0, float v1, float catchR = 1.7f) { var s = New<Stream>(parent, n, Vector2.zero); s.pts = p.ToArray(); s.speedIn = v0; s.speedOut = v1; s.catchRadius = catchR; return s; }
+        static Stream Channel(Transform parent, string n, List<Vector2> p, float v0, float v1, float catchR = 1.7f) { var s = New<Stream>(parent, n, Vector2.zero); s.pts = p.ToArray(); s.speedIn = v0; s.speedOut = v1; s.catchRadius = catchR; s.art = new[] { Spr("Breeze_0"), Spr("Breeze_1") }; s.spacing = 2.2f; s.strokeScale = .5f; return s; }
 
         [Serializable] class TerrainItem { public string name; public float x0, step; public float[] h; }
         [Serializable] class TerrainFile { public TerrainItem[] items; }
@@ -178,12 +178,21 @@ namespace ArtGame.StarryNight.EditorTools
             Far(b, "HillFar", painted, -190, 132, 2.36f, .17f, 3.6f, .12f); Far(b, "HillMid", painted, -185, 132, .67f, .29f, 3.6f, .16f);
             k = Far(b, "Hamlet", painted, -182, 132, .5f, .34f, 3.6f, .2f); Child(k.transform, "Hamlet_Lit", Spr("Hamlet_Lit"), Vector2.zero, -181, townLit);
             Far(b, "HillNear", painted, -180, 132, -1.27f, .46f, 3.6f, .24f);
-            b = Back(2, "月亮"); Layer(b, "SkyMoon", skyMoon, -300, 47, 166, 40, 47, cover: true);
-            b = Back(3, "高空"); Layer(b, "SkyHigh", skyHigh, -400, 58, 66, 180, 58, cover: true);
+            // 月亮段的天空固定在关卡里（比例 1），笔触才会一直绕着月亮走。数值和 export_sky.py 的 MSTARS、HSTARS、HSWIRL 一致
+            b = Back(2, "月亮"); k = Far(b, "SkyMoon", skyMoon, -300, 166, 45, 1, 45, cover: true); k.GetComponent<Parallax>().factorY = 1;
+            foreach (var q in new[] { (-10.15f, 3.3f, 1, .52f), (9.1f, -5.8f, 2, .60f), (-10.8f, -9.5f, 3, .60f), (8.5f, -12.3f, 1, .46f), (-17.5f, -3.2f, 2, .56f), (17.2f, 1.6f, 3, .58f), (-13.6f, -20.4f, 0, .40f), (13.4f, -21.6f, 2, .54f), (19.4f, -13.2f, 0, .38f) }) SkyStar(k, q.Item3, q.Item1, 13 + q.Item2, q.Item4, -299);
+            Far(b, "HillMid", painted, -290, 170, 27.4f, .29f, 36, .4f);
+            b = Back(3, "高空"); k = Far(b, "SkyHigh", skyHigh, -400, 66, 58, .12f, 58, cover: true);
+            foreach (var q in new[] { (3.4f, 8.2f, 3, .60f), (24.4f, 6.2f, 2, .54f), (31.5f, 16.4f, 1, .44f), (42.4f, 6.0f, 0, .40f), (46.6f, 13.4f, 2, .58f), (49.4f, 5.6f, 1, .46f), (12.8f, 19.4f, 1, .42f), (38.6f, 19.2f, 3, .56f) }) SkyStar(k, q.Item3, q.Item1 - 26, 11.5f - q.Item2, q.Item4, -398);
+            foreach (var q in new[] { V2(19.4f, 7.4f), V2(9.6f, 13.2f) }) Turning(Child(k.transform, "小漩涡", Spr("Swirl"), V2(q.x - 26, 11.5f - q.y), -399, painted, 1.2f), 29);
             b = Back(4, "丝柏"); Layer(b, "SkyBoss", skyBoss, -500, 7, -46, 30, 4.2f, cover: true); Layer(b, "Ridge_Boss", bossFar, -490, -1.0f, -46, 30, 4.2f);
         }
 
         // ---- ① 醒来、② 村庄
+        static Vector2 V2(float x, float y) => new Vector2(x, y);
+        static void SkyStar(SpriteRenderer sky, int k, float x, float y, float size, int order) => Child(sky.transform, "星", Spr("SkyStar_" + k), new Vector2(x, y), order, painted, size * 1.757f).transform.localRotation = Quaternion.Euler(0, 0, x * 70);
+        /// <summary>恢复颜色后慢慢转；正数是逆时针，单位度/秒。</summary>
+        static void Turning(SpriteRenderer r, float speed) => r.gameObject.AddComponent<Spin>().speed = speed;
         static Arena Village()
         {
             var ground = Group("①② 村庄");
@@ -238,7 +247,7 @@ namespace ArtGame.StarryNight.EditorTools
             for (float x = 97; x < 141; x += 7f + (float)rnd.NextDouble() * 6f)      // 贴在画面最下沿；坑和山顶不放，免得挡住落脚线
             {
                 if (x > 113 && x < 134) continue;      // 谷底有起伏平台，草会挡住落脚的边
-                var r = Child(fg, "Grass", Spr("Grass_" + gi++ % 3), new Vector2(x, -2.95f), 30, painted); var p = r.gameObject.AddComponent<Parallax>(); p.factor = 1.4f; p.factorY = 0; p.home = new Vector2(x, -2.95f); p.refCam = new Vector2(132, 3.6f);
+                var r = Child(fg, "Grass", Spr("Grass_" + gi++ % 3), new Vector2(x, -2.95f), 30, painted); var p = r.gameObject.AddComponent<Parallax>(); p.factor = 1.4f; p.factorY = 0; p.home = new Vector2(x, -2.95f); p.refCam = new Vector2(132, 3.6f); p.maxCamY = 22;
             }
             // 气流：先在平地上认识，再放到坑的上方
             Wind(g, "顺风", R(88, 98, .6f, 5.2f), new Vector2(3, 0), 5).Breeze(.72f); Wind(g, "逆风", R(98.4f, 103.4f, 2.2f, 6.4f), new Vector2(-3, 0), 4).Breeze(.55f); Wind(g, "坑上的气流", R(145.4f, 152.8f, 5.6f, 14.4f), new Vector2(4, 0), 6).Breeze(.72f);
@@ -255,26 +264,28 @@ namespace ArtGame.StarryNight.EditorTools
         // ---- ④ 月亮
         static void Moon(StarryDirector dir)
         {
-            var g = Group("④ 月亮"); var c = new Vector2(166, 58); dir.moonRect = R(120, 215, 34, 110); dir.moonCenter = c;
-            Child(g, "月晕", Spr("MoonHalo"), c, -58, painted); Child(g, "月亮", Spr("Moon"), c, -40, painted); Child(g, "月光", Spr("Glow"), c, -39, lib.glow, 7).color = new Color(1, .84f, .4f, .22f);
+            var g = Group("④ 月亮"); var c = new Vector2(166, 58); dir.moonRect = R(120, 215, 31.6f, 110);      // 和山丘的恢复区重叠一段，交界处的笔触边缘才不会漏出灰斑
+            dir.moonCenter = c;
+            Child(g, "月亮", Spr("Moon"), c, -40, painted);
             Cloud(g, "L", 170.6f, 34.2f); int k = 0;
             foreach (var r in new[] { 21.6f, 18.9f, 16.2f, 13.5f, 10.8f, 8.1f })
             {
                 float arc = 40 * Mathf.Deg2Rad * 2 * r; int n = Mathf.Max(2, Mathf.RoundToInt(arc / 5.4f)); var ring = Group("圆环 " + r); ring.SetParent(g);
-                for (int i = 0; i < n; i++) { var s = Cloud(ring, "S", c.x, c.y - r); var m = s.gameObject.AddComponent<MovingSolid>(); m.mode = MovingSolid.Mode.Orbit; m.center = c - Vector2.up * .15f; m.radius = r; m.angle = -40 + 80f * (i + .5f) / n; m.speed = (k % 2 == 0 ? 1 : -1) * 1.2f / r * Mathf.Rad2Deg; m.halfArc = 40; m.body = s.GetComponentInChildren<SpriteRenderer>(); }
+                for (int i = 0; i < n; i++) { var s = Cloud(ring, "S", c.x, c.y - r, "Ring_" + k); var m = s.gameObject.AddComponent<MovingSolid>(); m.mode = MovingSolid.Mode.Orbit; m.center = c - Vector2.up * .15f; m.radius = r; m.angle = -40 + 80f * (i + .5f) / n; m.speed = (k % 2 == 0 ? 1 : -1) * 1.2f / r * Mathf.Rad2Deg; m.halfArc = 40; m.tilt = .2f; m.body = s.GetComponentInChildren<SpriteRenderer>(); }
                 k++;
             }
             Cloud(g, "M", 166, 52.6f); var w = New<PaintWell>(g, "补满颜料", new Vector2(166, 53.2f)); w.size = new Vector2(5, 2); w.fillTo = 3;
             var hint = Hint(g, "Whirl", 162, 56.6f, 9); var pk = New<WhirlPickup>(g, "旋风", new Vector2(166, 53.9f)); pk.showAfter = hint.gameObject; pk.glow = Child(pk.transform, "光晕", Spr("Glow"), Vector2.zero, 5, lib.glow, 2); pk.body = Child(pk.transform, "旋风", First("Curl_Hit"), Vector2.zero, 6, lib.actor, .7f);
             pk.body.sprite = Spr("Boss_Star_1");
-            Cloud(g, "S", 173.2f, 54.9f); Hidden(g, 4, 171.4f, 58.0f, MoonRect, -41);
+            Cloud(g, "S", 173.2f, 54.9f); Hidden(g, 4, 171.4f, 58.0f, MoonRect, -39);
         }
 
         // ---- ⑤ 天空漩涡
         static Arena Sky(StarryDirector dir)
         {
             var g = Group("⑤ 天空漩涡"); Cloud(g, "L", 150f, 52.6f); Hint(g, "Ride", 146.2f, 56.6f, 4.5f);
-            // 小漩涡练习
+            // 小漩涡练习：图翻过来顺时针转，和乘坐的方向一致
+            var sw = Child(g, "小漩涡", Spr("Swirl"), V2(128, 59.2f), -58, painted, 2.35f); sw.flipX = true; Turning(sw, -29);
             var a = Spline(144.4f, 54.4f, 138, 56, 132.5f, 55.6f); for (int i = 0; i <= 40; i++) { float q = (-90 - 9 * i) * Mathf.Deg2Rad; a.Add(new Vector2(128 + 3.6f * Mathf.Cos(q), 59.2f + 3.6f * Mathf.Sin(q))); } a.AddRange(Spline(126.6f, 55.6f, 121, 57.2f, 115, 57.8f, 109.8f, 57f)); Channel(g, "小漩涡", a, 7.5f, 9);
             Channel(g, "支路 · 隐藏星5", Spline(122.4f, 60.4f, 121.6f, 64, 119.4f, 67.2f, 117, 68.6f), 9, 9, 2.3f); Cloud(g, "S", 114.4f, 67.4f); Hidden(g, 5, 113.4f, 68.7f, SkyRect);
             // 空中战
@@ -283,10 +294,10 @@ namespace ArtGame.StarryNight.EditorTools
             ar.waves = new[] { new Wave { foes = new[] { shard, shard }, at = new[] { V(92.5f, 58.6f), V(101.5f, 60.0f) } }, new Wave { foes = new[] { shard, shard, shard }, at = new[] { V(90, 59.2f), V(97, 61.2f), V(103.6f, 58.8f) } } }; ar.star = Star(g, 3, V(97, 63.4f), SkyRect, 150);
             ar.walls = new[] { Box(ar.transform, "右墙", 109.4f, 110.4f, 44, 76), Box(ar.transform, "左墙", 83.9f, 84.9f, 44, 76) };
             // 大漩涡
-            var c = V(40, 58); Child(g, "大漩涡", Spr("Vortex"), c, -58, vortexMat, 1.06f); Cloud(g, "L", 79, 56); var well = New<PaintWell>(g, "补颜料", V(79, 56.6f)); well.size = V(7, 2); well.fillTo = 2; Hint(g, "Boost", 77, 59.6f, 5);
+            var c = V(40, 58); Turning(Child(g, "大漩涡", Spr("VortexBig"), c, -58, painted), -18); Cloud(g, "L", 79, 56); var well = New<PaintWell>(g, "补颜料", V(79, 56.6f)); well.size = V(7, 2); well.fillTo = 2; Hint(g, "Boost", 77, 59.6f, 5);
             dir.vortexIn = Channel(g, "进入漩涡", Spline(74.2f, 57.4f, 68, 63.5f, 59, 66.5f, 50, 64.8f, 45, 61.6f, 42.4f, 59.4f), 9, 6, 1.9f); dir.vortexCloud = Cloud(g, "M", 40, 57.2f); dir.vortexStar = Star(g, 4, V(40, 61.4f), SkyRect, 170);
             var o = new List<Vector2>(); float R0 = 2.6f, R1 = 17, turns = 4.5f; int N = 520; for (int i = 0; i <= N; i++) { float u = i / (float)N, q = (90 - 360 * turns * u) * Mathf.Deg2Rad, r = Mathf.Lerp(R0, R1, u); o.Add(c + r * new Vector2(Mathf.Cos(q), Mathf.Sin(q))); }
-            o.AddRange(Spline(37, 40.7f, 28, 40.8f, 14, 44, 0, 47.4f, -12, 45.4f, -21, 35, -26.4f, 19, -28.4f, 3)); dir.vortexOut = Channel(g, "大漩涡", o, 9, 24, 1.6f); dir.vortexOut.zoomIn = 6; dir.vortexOut.zoomOut = 10.5f; dir.vortexOut.raisePitch = true; dir.vortexOut.spacing = 1.7f;
+            o.AddRange(Spline(37, 40.7f, 28, 40.8f, 14, 44, 0, 47.4f, -12, 45.4f, -21, 35, -26.4f, 19, -28.4f, 3)); dir.vortexOut = Channel(g, "大漩涡", o, 9, 24, 1.6f); dir.vortexOut.zoomIn = 6; dir.vortexOut.zoomOut = 10.5f; dir.vortexOut.raisePitch = true; dir.vortexOut.spacing = 3.4f;
             foreach (var u in new[] { .36f, .55f, .70f, .84f }) { var p = o[(int)(u * N)]; Foe(g, shard, p.x, p.y); }
             Channel(g, "支路 · 隐藏星6", Spline(22.6f, 57, 22.2f, 62, 18, 68, 11, 71.6f, 5.4f, 73), 14, 10, 3.2f); Cloud(g, "S", 2.8f, 71.8f); Hidden(g, 6, 1.8f, 73.1f, SkyRect); Channel(g, "支路 · 回到主道", Spline(-.8f, 72.8f, -7, 71, -15.5f, 62, -23, 45, -27, 22, -28.4f, 3), 9, 18, 2f); return ar;
         }

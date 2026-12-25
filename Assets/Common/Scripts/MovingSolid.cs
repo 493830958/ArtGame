@@ -11,7 +11,7 @@ namespace ArtGame
         static readonly List<MovingSolid> list = new List<MovingSolid>();
         public Mode mode; public SpriteRenderer body;
         [Header("起伏")] public float amplitude = 1.5f, period = 4f, phase;
-        [Header("圆环（角度从正下方算起）")] public Vector2 center; public float radius = 10, angle, speed = .1f, halfArc = 40;
+        [Header("圆环（角度从正下方算起）")] public Vector2 center; public float radius = 10, angle, speed = .1f, halfArc = 40; [Tooltip("圆环上的图每转 1 度倾斜多少度；碰撞始终是平的，所以只给一点点")] public float tilt;
         Solid solid; Vector2 home; float alpha = 1;
         public Solid Solid => solid;
 
@@ -48,6 +48,6 @@ namespace ArtGame
         }
 
         public override void Tick() { }
-        public override void Sync(float a) { base.Sync(a); if (body) body.color = new Color(1, 1, 1, alpha); }
+        public override void Sync(float a) { base.Sync(a); if (!body) return; body.color = new Color(1, 1, 1, alpha); if (tilt != 0) body.transform.localRotation = Quaternion.Euler(0, 0, angle * tilt); }
     }
 }

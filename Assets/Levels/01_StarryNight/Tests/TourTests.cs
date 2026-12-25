@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -35,6 +36,28 @@ namespace ArtGame.StarryNight.Tests
             foreach (var (n, x, y) in at) { Put(x, Mathf.Max(y, HeightAt(x)) + .05f); Run(50); yield return Shot("hill_" + n); }
             foreach (var (n, x) in new[] { ("l", 85f), ("m", 149f), ("r", 178f) }) { Put(x, Mathf.Max(HeightAt(x), 10.6f * (x == 149 ? 1 : 0)) + .05f); g.cam.Snap(); yield return Shot("hillwide_" + n, 2560, 1080); }
             Hill.opens.on = true; Put(175, 13); for (int i = 0; i < 3; i++) { Run(40); yield return Shot("hillup_" + i); }
+        }
+        /// <summary>和 静帧/④月亮.jpg、⑤漩涡*.jpg 对照用：灰色走一遍，恢复颜色后再走一遍，最后看超宽屏和镜头拉到最远时。</summary>
+        [UnityTest] public IEnumerator 月亮与天空恢复颜色()
+        {
+            Armed(true); ClearFoes(); var air = dir.arenas[2]; air.gameObject.SetActive(false); foreach (var c in Stream.All) c.catchRadius = 0;      // 取景时不要被气流带走
+            var moon = new[] { ("a", 170.6f, 34.2f), ("b", 166f, 42f), ("c", 166f, 47f), ("d", 166f, 52.6f), ("e", 173.2f, 54.9f) };
+            var sky = new[] { ("a", 150f, 52.6f), ("b", 128f, 57f), ("c", 104.8f, 55f), ("d", 97f, 57.6f), ("e", 79f, 56f), ("f", 58f, 64f), ("g", 40f, 57.2f), ("h", 2.8f, 71.8f), ("i", -8f, 50f) };
+            foreach (var (n, x, y) in moon) { Put(x, y + .05f); g.cam.Snap(); Run(2); yield return Shot("moongray_" + n); }
+            foreach (var (n, x, y) in sky) { if (n == "g") continue; Put(x, y + .05f); g.cam.Snap(); Run(2); yield return Shot("skygray_" + n); }      // 站上 g 会点亮第 4 颗主线星
+            // 站在转到两侧的圆环云台上：图有一点倾斜，脚下仍要贴着云面
+            foreach (int a in new[] { -26, -14, 14, 26 })
+            {
+                var m = Object.FindObjectsByType<MovingSolid>(FindObjectsSortMode.None).Where(o => o.mode == MovingSolid.Mode.Orbit && o.radius < 17).OrderBy(o => Mathf.Abs(o.angle - a)).First();
+                Put(m.pos.x + (a > 0 ? .9f : -.9f), m.Solid.Rect.yMax + .02f); Run(12); Assert.IsTrue(p.Grounded, "应当站在圆环云台上"); yield return Shot("ring_" + a);
+            }
+            var spins = Object.FindObjectsByType<Spin>(FindObjectsSortMode.None); Assert.AreEqual(4, spins.Length); foreach (var s in spins) Assert.AreEqual(0, s.transform.eulerAngles.z, .001f, "没有颜色时漩涡不转");
+            Put(170.6f, 34.25f); Run(20); Hill.star.Light(); dir.SendMessage("OnMoon"); air.star.Light(); Run(420);
+            foreach (var (n, x, y) in moon) { Put(x, y + .05f); g.cam.Snap(); Run(2); yield return Shot("moon_" + n); }
+            foreach (var (n, x, y) in sky) { Put(x, y + .05f); g.cam.Snap(); Run(2); yield return Shot("sky_" + n); }
+            foreach (var (n, x, y) in new[] { ("moonl", 156f, 40f), ("moonr", 190f, 40f), ("moont", 166f, 60f), ("skyl", -21f, 52f), ("skyr", 154f, 52.6f) }) { Put(x, y); g.cam.Snap(); yield return Shot("wide_" + n, 2560, 1080); }
+            foreach (var s in spins) Assert.AreNotEqual(0, s.transform.eulerAngles.z, "恢复颜色后漩涡应当转起来");
+            foreach (var (n, x, y) in new[] { ("far", 40f, 58f), ("farl", 6f, 50f) }) { Put(x, 57.25f); g.cam.Lock(new Vector2(x, y), 10.5f); Run(240); yield return Shot("wide_sky" + n, 2560, 1080); g.cam.Unlock(); }      // 飞出大漩涡时镜头拉到最远
         }
         static float HeightAt(float x) { foreach (var h in HeightGround.All) if (h.Contains(x)) return h.At(x); return -99; }
         int color;

@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 33ef22bd0c2734806a1e02459a59eefe
+guid: 6116edee6d5d542feb0efe7f9ba849ed
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -47,8 +47,8 @@ TextureImporter:
   spriteExtrude: 1
   spriteMeshType: 0
   alignment: 9
-  spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 50
+  spritePivot: {x: 0.5007184, y: 0.7056124}
+  spritePixelsToUnits: 160
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 0
   alphaUsage: 1
